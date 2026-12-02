@@ -1,6 +1,11 @@
-{{- /* :e completion index for keys.js */ -}}
-{{- $out := slice }}
+{{- /* :e completion index for keys.js: top-level pages first, then every paper and post */ -}}
+{{- $out := slice
+  (dict "t" "Index" "p" "/" "k" "page")
+  (dict "t" "Papers" "p" "/papers/" "k" "page")
+  (dict "t" "Blog" "p" "/blogs/" "k" "page")
+  (dict "t" "Log: papers and posts" "p" "/archive/" "k" "page")
+  (dict "t" "CV" "p" "/cv.pdf" "k" "page") }}
 {{- range where site.RegularPages "Section" "in" (slice "papers" "blogs") }}
-{{- $out = $out | append (dict "t" .Title "p" .RelPermalink "d" (.Date.Format "2006-01") "k" (cond (eq .Section "papers") "paper" "post")) }}
+{{- $out = $out | append (dict "t" .Title "p" .RelPermalink "k" (cond (eq .Section "papers") "paper" "post")) }}
 {{- end }}
 {{- $out | jsonify -}}

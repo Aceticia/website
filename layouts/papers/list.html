@@ -23,7 +23,7 @@
     <span class="gutter"></span>
     <span class="dim">{{ .Date.Format $fmt }}</span>
     <div>
-      <a href="{{ .RelPermalink }}"{{ if in $owner (index .Params.author 0) }} class="first"{{ end }}>{{ if in $owner (index .Params.author 0) }}● {{ end }}{{ .Title }}</a>
+      <a href="{{ .RelPermalink }}"{{ if in $owner (index .Params.author 0) }} class="first"{{ end }}>{{ if in $owner (index .Params.author 0) }}<span aria-hidden="true">● </span>{{ end }}{{ .Title }}</a>
       <div class="dim small">{{ partial "authors.html" (dict "authors" .Params.author "short" true) }}{{ with .Params.venue }} · <i>{{ . }}</i>{{ end }}</div>
       {{- with .Params.abstract }}
       <details class="abstract"><summary class="dim">abstract</summary><div>{{ $.Page.RenderString (dict "display" "block") . }}</div></details>

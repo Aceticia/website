@@ -1,6 +1,6 @@
 {{- define "main" }}
 <div class="man">
-<h2>LOG</h2>
+<h1>LOG</h1>
 {{ partial "log.html" (dict "pages" (where site.RegularPages "Section" "in" (slice "papers" "blogs"))) }}
 </div>
 {{- end }}

@@ -1,6 +1,6 @@
 {{- define "main" }}
 <div class="man">
-<div class="sechead"><h2>{{ upper .Title }}</h2><span class="dim">{{ .Description }}</span></div>
+<div class="sechead"><h1>{{ upper .Title }}</h1><span class="dim">{{ .Description }}</span></div>
 {{ partial "log.html" (dict "pages" .Pages "summaries" true) }}
 </div>
 {{- end }}

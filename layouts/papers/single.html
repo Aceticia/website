@@ -3,7 +3,7 @@
   <div class="dim small">{{ .Date.Format "2006-01" }} · <a href="{{ "papers/" | relURL }}">papers</a>{{ with .Params.venue }} · <i>{{ . }}</i>{{ end }}</div>
   <h1>{{ .Title }}</h1>
   <p class="small">{{ partial "authors.html" (dict "authors" .Params.author "short" false) }}</p>
-  <p>{{ partial "paperlinks.html" . }}</p>
+  <p class="links">{{ partial "paperlinks.html" . }}</p>
 
   {{- with .Params.cover.image }}{{ with $.Resources.Get . }}
   {{- $s := .Resize "680x webp" }}{{ $l := .Resize (printf "%dx webp" (math.Min .Width 1360 | int)) }}

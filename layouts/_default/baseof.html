@@ -44,10 +44,10 @@
   <button id="helpbtn" class="keys-only" type="button">? help</button>
   <span id="line" class="keys-only"></span>
   <span id="pos" class="keys-only"></span>
-  <select id="schemesel" aria-label="colour scheme" hidden>
+  <label id="schemepick" hidden><span>theme </span><select autocomplete="off" aria-label="colour theme">
     {{- range slice "acme-night" "acme" "paper" "manuscript" "cyanotype" "ink" }}<option>{{ . }}</option>{{ end }}
-  </select>
-  <button id="keystoggle" class="js-only" type="button">keys: on</button>
+  </select></label>
+  <button id="keystoggle" class="js-only" type="button">vim keys: on</button>
 </footer>
 </body>
 </html>
