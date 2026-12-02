@@ -1,4 +1,4 @@
-baseURL: "https://aceticia.github.io"
+baseURL: "https://chris.earth/"
 title: Chris Liu
 theme: PaperMod
 
@@ -12,12 +12,13 @@ taxonomies:
 
 menu:
   main:
-    - name: Papers
-      url: papers/
-      weight: 2
-    - name: Blog
-      url: blogs/
-      weight: 6
+    - { name: Index, url: /, weight: 1 }
+    - { name: Papers, url: papers/, weight: 2 }
+    - { name: Blog, url: blogs/, weight: 3 }
+    - { name: CV, url: cv.pdf, weight: 4 }
+    - { name: Mail, url: "mailto:chris.liu@nyu.edu", weight: 5 }
+    - { name: Scholar, url: "https://scholar.google.com/citations?user=ZY-JsPoAAAAJ", weight: 6 }
+    - { name: GitHub, url: "https://github.com/aceticia", weight: 7 }
 
 params:
   description: "This website hosts Chris Liu's research papers, blogs, CV, and contact information."

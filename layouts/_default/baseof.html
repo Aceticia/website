@@ -1,28 +1,38 @@
-{{- if lt hugo.Version "0.147.2" }}
-{{- errorf "=> hugo v0.147.2 or greater is required for hugo-PaperMod to build " }}
-{{- end -}}
-
 <!DOCTYPE html>
-<html lang="{{ site.Language }}" dir="{{ .Language.LanguageDirection | default "auto" }}">
-
+<html lang="{{ site.Language }}" data-scheme="acme">
 <head>
-    {{- partial "head.html" . }}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
+<meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ with .Summary }}{{ . | plainify | truncate 160 }}{{ else }}{{ site.Params.description }}{{ end }}{{ end }}">
+<meta name="author" content="{{ site.Params.author }}">
+<link rel="canonical" href="{{ .Permalink }}">
+<link rel="icon" href="{{ "favicon.ico" | absURL }}">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ "favicon-32x32.png" | absURL }}">
+<link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | absURL }}">
+<link rel="preload" href="{{ "fonts/plex-mono-latin-400-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+{{- range .AlternativeOutputFormats }}
+<link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .Permalink }}">
+{{- end }}
+{{- $css := resources.Get "css/site.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+{{- template "_internal/opengraph.html" . }}
+{{- if .Params.math }}{{ partial "math.html" . }}{{ end }}
 </head>
-
-<body class="
-{{- if (or (ne .Kind `page` ) (eq .Layout `archives`) (eq .Layout `search`)) -}}
-{{- print "list" -}}
-{{- end -}}
-{{- if eq site.Params.defaultTheme `dark` -}}
-{{- print " dark" }}
-{{- end -}}
-" id="top">
-    {{- if not .IsHome  }}
-    {{- partialCached "header.html" . .Page -}}
-    {{- end }}
-    <main class="main">
-        {{- block "main" . }}{{ end }}
-    </main>
-    {{ partialCached "footer.html" . .Layout .Kind (.Param "hideFooter") (.Param "ShowCodeCopyButtons") -}}
+<body>
+<nav class="tagbar">
+  <b>~/chris.earth{{ if .IsHome }}/index{{ else }}{{ .RelPermalink }}{{ end }}</b>
+  {{- range site.Menus.main }}
+  <a href="{{ .URL | relURL }}">{{ .Name }}</a>
+  {{- end }}
+</nav>
+<main>
+{{- block "main" . }}{{ end }}
+</main>
+<footer class="status" aria-label="status line">
+  <b>NORMAL</b>
+  <span>~{{ if .IsHome }}/index{{ else }}{{ .RelPermalink }}{{ end }}</span>
+  <span class="trace" aria-hidden="true">⣀⣠⡤⠤⠴⠶⠒⠚⠉⠙⠒⠦⣄⣀⣀⡠⠔⠊⠉⠑⠢⣄⣀⣀⣀⣠⠤⠖⠋⠉⠉⠙⠲⢤⣀</span>
+</footer>
 </body>
 </html>
