@@ -1,0 +1,46 @@
+{{- define "main" }}
+{{- $log := where site.RegularPages "Section" "in" (slice "papers" "blogs") }}
+{{- $shown := 7 }}
+<div class="man">
+<div class="runhead"><span>CHRIS(1)</span><span>Researcher's Manual</span><span>CHRIS(1)</span></div>
+
+<div class="man-top">
+  <div>
+    <h2>NAME</h2>
+    <p>chris liu — builds foundation models for brain data</p>
+    <h2>SYNOPSIS</h2>
+    <p><b>chris</b> [<b>--fmri</b>] [<b>--eeg</b>] [<b>--ieeg</b>] [<b>--self-supervised</b>] <i>question</i> ...</p>
+    <h2>DESCRIPTION</h2>
+    <p class="measure">{{ site.Params.bio }}</p>
+  </div>
+  <figure class="photo">
+    {{- with resources.Get "picture.png" }}
+    {{- $img := .Fill "352x440 Center webp" }}
+    <img src="{{ $img.RelPermalink }}" width="176" height="220" alt="Photo of Chris Liu">
+    {{- end }}
+    <figcaption>fig. 0 · chris.jpg</figcaption>
+  </figure>
+</div>
+
+<div class="sechead"><h2>LOG</h2><span class="dim">papers + posts, newest first</span></div>
+{{ partial "log.html" (first $shown $log) }}
+{{- with sub (len $log) $shown }}{{ if gt . 0 }}
+<p class="dim small">{{ . }} older entries — <a href="{{ "archive/" | relURL }}">log</a>, <a href="{{ "papers/" | relURL }}">papers(7)</a> or <b>:log</b></p>
+{{- end }}{{ end }}
+
+<div class="keys-only">
+<h2>KEYS</h2>
+<dl class="keys">
+  <dt>f</dt><dd>label every link; type the label to follow it</dd>
+  <dt>j k</dt><dd>move through the log</dd>
+  <dt>h l</dt><dd>back / forward</dd>
+  <dt>:</dt><dd>command line — :papers, :blog, :cv, :e &lt;post&gt;</dd>
+</dl>
+</div>
+
+<h2>SEE ALSO</h2>
+<p><a href="{{ "papers/" | relURL }}">papers(7)</a>, <a href="{{ "blogs/" | relURL }}">blog(7)</a>, <a href="{{ "cv.pdf" | relURL }}">cv.pdf</a>, <a href="https://scholar.google.com/citations?user=ZY-JsPoAAAAJ">scholar(1)</a>, <a href="https://github.com/aceticia">github(1)</a>, <a href="https://www.linkedin.com/in/xujin-chris-liu-6a050616b/">linkedin(1)</a></p>
+
+<div class="runhead"><span>chris.earth</span><span>{{ now.Format "2006-01-02" }}</span><span>CHRIS(1)</span></div>
+</div>
+{{- end }}

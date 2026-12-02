@@ -44,32 +44,7 @@ params:
   UseHugoToc: true
   comments: false
   math: true
-  profileMode:
-    enabled: true
-    title: Chris Liu
-    subtitle: "I'm a PhD student in the Department of Electrical and Computer Engineering at New York University. I'm interested in computational and clinical neuroscience, and I'm passionate about using data and modeling to drive scientific discovery and real-world impact."
-    imageUrl: "picture.png"
-    imageWidth: 160
-    imageHeight: 160
-    buttons:
-      - name: Papers
-        url: papers/
-      - name: Archive
-        url: archive/
-      - name: Blog
-        url: blogs/
-
-  socialIcons:
-    - name: CV
-      url: cv.pdf
-    - name: Email
-      url: mailto:chris.liu@nyu.edu
-    - name: Google Scholar
-      url: https://scholar.google.com/citations?user=ZY-JsPoAAAAJ&hl
-    - name: GitHub
-      url: https://github.com/aceticia
-    - name: LinkedIn
-      url: https://www.linkedin.com/in/xujin-chris-liu-6a050616b/
+  bio: "I'm a PhD student in the Department of Electrical and Computer Engineering at New York University. I'm interested in computational and clinical neuroscience, and I'm passionate about using data and modeling to drive scientific discovery and real-world impact."
 
   assets:
     disableScrollBarStyle: true

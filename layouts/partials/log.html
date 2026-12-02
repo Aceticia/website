@@ -1,0 +1,7 @@
+<ol class="log">
+{{- range . }}
+  <li><span class="dim">{{ .Date.Format "2006-01" }}</span>
+    {{- if eq .Section "papers" }}<span class="dim">paper</span>{{ else }}<span class="accent">post</span>{{ end -}}
+    <a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+{{- end }}
+</ol>
