@@ -85,7 +85,8 @@
   const HELP = [
     ["j k", "next / previous item (scroll on posts)"], ["Enter", "open highlighted item"], ["h l", "back / forward"],
     ["gg G", "top / bottom"], ["[[ ]]", "older / newer post"], ["f F", "link hints (F: new tab)"],
-    [":", "command line: papers blog cv log e help q, set keys/nokeys"], ["?", "this help"],
+    [":", "command line: papers blog cv log e help q"], [":colorscheme", "acme paper manuscript cyanotype ink acme-night"],
+    [":set", "bg=dark bg=light keys nokeys"], ["?", "this help"],
   ];
   const help = () => {
     let d = $("#help");
@@ -104,11 +105,23 @@
   let index = null;
   const loadIndex = () => (index ??= fetch("/index.json").then((r) => r.json()).catch(() => []));
   const go = (p) => (location.href = p);
-  const SET = ["keys", "nokeys", "nu"];
+  const SET = ["keys", "nokeys", "bg=dark", "bg=light", "nu"];
+  const SCHEMES = ["acme", "paper", "manuscript", "cyanotype", "ink", "acme-night"];
+  const DARK = ["ink", "acme-night"];
+  const scheme = () => root.dataset.scheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "ink" : "acme");
+  const setScheme = (n) => {
+    root.dataset.scheme = n;
+    store("scheme", n);
+    store(DARK.includes(n) ? "scheme-dark" : "scheme-light", n); // remembered for :set bg=
+  };
   const QUIPS = ["this is a website; there is nothing to quit", "close the tab, perhaps?", "E37: No write since last change (there was never a write)", "E37: still here"];
   let quits = 0;
   const CMDS = {
     papers: () => go("/papers/"), blog: () => go("/blogs/"), cv: () => go("/cv.pdf"), log: () => go("/archive/"),
+    colorscheme: (arg) => {
+      if (!arg) return msg(scheme());
+      SCHEMES.includes(arg) ? setScheme(arg) : msg(`E185: Cannot find color scheme '${arg}'`, true);
+    },
     help, q: () => msg(QUIPS[Math.min(quits++, QUIPS.length - 1)], true),
     e: async (arg) => {
       if (!arg) return msg("E32: No file name", true);
@@ -117,6 +130,9 @@
     },
     set: (arg) => {
       if (arg === "keys" || arg === "nokeys") return setKeys(arg === "keys");
+      if (arg === "bg=dark") return setScheme(store("scheme-dark") || "ink");
+      if (arg === "bg=light") return setScheme(store("scheme-light") || "acme");
+      if (arg === "bg") return msg(`background=${DARK.includes(scheme()) ? "dark" : "light"}`);
       if (arg === "nu") return msg("no line numbers here, by design");
       msg(`E518: Unknown option: ${arg}`, true);
     },
@@ -141,6 +157,7 @@
     const [, c, arg] = m;
     if (c === "e") return fuzzy(arg, await loadIndex(), (x) => `${x.p} ${x.t}`).map((x) => `e ${x.p}`);
     if (c === "set") return fuzzy(arg, SET).map((x) => `set ${x}`);
+    if (c === "colorscheme") return fuzzy(arg, SCHEMES).map((x) => `colorscheme ${x}`);
     return [];
   };
 

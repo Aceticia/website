@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ site.Language }}" data-scheme="acme">
+<html lang="{{ site.Language }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,7 +17,7 @@
 {{- $css := resources.Get "css/site.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 {{- template "_internal/opengraph.html" . }}
-<script>{const r=document.documentElement;r.classList.add("js");let k;try{k=localStorage.getItem("keys")}catch(e){}k!=="off"&&r.classList.add("keys-on")}</script>
+<script>{const r=document.documentElement;r.classList.add("js");let k,c;try{k=localStorage.getItem("keys");c=localStorage.getItem("scheme")}catch(e){}k!=="off"&&r.classList.add("keys-on");c&&(r.dataset.scheme=c)}</script>
 {{- $js := resources.Get "js/keys.js" | minify | fingerprint }}
 <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
 {{- if .Params.math }}{{ partial "math.html" . }}{{ end }}

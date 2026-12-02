@@ -5,11 +5,24 @@
 @font-face { font-family: "Source Serif 4"; font-weight: 200 900; font-style: normal; font-display: swap; src: url(/fonts/source-serif-4-normal.woff2) format("woff2"); }
 @font-face { font-family: "Source Serif 4"; font-weight: 200 900; font-style: italic; font-display: swap; src: url(/fonts/source-serif-4-italic.woff2) format("woff2"); }
 
-/* colour schemes — only acme for now; the rest land with :colorscheme */
-:root, :root[data-scheme="acme"] {
-  --bg: #FFFFEA; --bar: #EAFFFF; --border: #8888CC; --fg: #111111; --dim: #5A5A4A;
-  --link: #0B3D91; --accent: #7A5C00; --hl: #EEEE9E; --hint-bg: #111111; --hint-fg: #FFFFEA; --trace: #4A4A9A;
-}
+/* colour schemes (all text pairs >= 4.5:1). acme by default, ink if the OS is dark,
+   and an explicit :colorscheme choice (data-scheme, set by keys.js) beats both. */
+:root { color-scheme: light;
+  --bg: #FFFFEA; --bar: #EAFFFF; --border: #8888CC; --fg: #111111; --dim: #5A5A4A; --link: #0B3D91; --accent: #7A5C00; --hl: #EEEE9E; --hint-bg: #111111; --hint-fg: #FFFFEA; --trace: #4A4A9A; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark;
+  --bg: #1C1B18; --bar: #26251F; --border: #3F3D33; --fg: #E8E3D3; --dim: #A39E8C; --link: #93B8E6; --accent: #D9A75E; --hl: #35332A; --hint-bg: #D9A75E; --hint-fg: #1C1B18; --trace: #8E8A6E; } }
+:root[data-scheme="acme"] { color-scheme: light;
+  --bg: #FFFFEA; --bar: #EAFFFF; --border: #8888CC; --fg: #111111; --dim: #5A5A4A; --link: #0B3D91; --accent: #7A5C00; --hl: #EEEE9E; --hint-bg: #111111; --hint-fg: #FFFFEA; --trace: #4A4A9A; }
+:root[data-scheme="paper"] { color-scheme: light;
+  --bg: #F8F8F6; --bar: #ECECE8; --border: #C4C4BC; --fg: #1A1A1A; --dim: #5E5E58; --link: #1F4FB5; --accent: #8A3B12; --hl: #FFF1A8; --hint-bg: #1F4FB5; --hint-fg: #FFFFFF; --trace: #8A8A80; }
+:root[data-scheme="manuscript"] { color-scheme: light;
+  --bg: #FBF3DB; --bar: #EFE2BE; --border: #BDAE93; --fg: #3C3836; --dim: #66605A; --link: #075E73; --accent: #9D3A08; --hl: #F2DFA6; --hint-bg: #9D3A08; --hint-fg: #FBF3DB; --trace: #79740E; }
+:root[data-scheme="cyanotype"] { color-scheme: light;
+  --bg: #F1F5F9; --bar: #DCE6F0; --border: #9DB2C8; --fg: #0F1E2E; --dim: #4A5B6C; --link: #0B5CAD; --accent: #A4410E; --hl: #D7E7FA; --hint-bg: #0F1E2E; --hint-fg: #F1F5F9; --trace: #5A7FA6; }
+:root[data-scheme="ink"] { color-scheme: dark;
+  --bg: #1C1B18; --bar: #26251F; --border: #3F3D33; --fg: #E8E3D3; --dim: #A39E8C; --link: #93B8E6; --accent: #D9A75E; --hl: #35332A; --hint-bg: #D9A75E; --hint-fg: #1C1B18; --trace: #8E8A6E; }
+:root[data-scheme="acme-night"] { color-scheme: dark;
+  --bg: #17170F; --bar: #14211F; --border: #3A3A52; --fg: #EDEDD8; --dim: #A8A88E; --link: #A8B8F5; --accent: #E0C36A; --hl: #33331C; --hint-bg: #EEEE9E; --hint-fg: #17170F; --trace: #8888CC; }
 
 :root {
   --mono: "IBM Plex Mono", ui-monospace, monospace;
@@ -196,3 +209,4 @@ html:not(.keys-on) .keys-only, html:not(.js) .js-only { display: none; }
   .tagbar, .status { padding-left: 12px; padding-right: 12px; }
   main { padding: 24px 12px 40px; }
 }
+#help .keys { grid-template-columns: 13ch minmax(0, 1fr); }
