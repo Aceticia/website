@@ -1,7 +1,8 @@
-{{ define "title" }}404{{ end }}
-{{ define "main" }}
-  <div class="not-found">
-    <h1>Page not found</h1>
-    <p>Sorry, the requested page could not be found.</p>
-  </div>
-{{ end }}
+{{- define "main" }}
+<div class="man">
+<h2>404</h2>
+<p>E447: Can't find file "<span id="missing"></span>" in path</p>
+<p>Try <a href="{{ "" | relURL }}">the index</a>, <a href="{{ "archive/" | relURL }}">the log</a>, or <b>:e</b> with a guess.</p>
+</div>
+<script>document.getElementById("missing").textContent = location.pathname</script>
+{{- end }}

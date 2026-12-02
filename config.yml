@@ -1,20 +1,13 @@
 baseURL: "https://chris.earth/"
 title: Chris Liu
-theme: PaperMod
-
-enableInlineShortcodes: true
 enableRobotsTXT: true
-pagination:
-  pagerSize: 20
+disableKinds: [taxonomy, term] # tags stay in front matter but get no pages
 
 outputs:
-  home: [HTML, RSS, JSON]
-
-taxonomies:
-  tag: tags
+  home: [HTML, RSS, JSON] # JSON = :e completion index for keys.js
 
 menu:
-  main:
+  main: # the tag bar
     - { name: Index, url: /, weight: 1 }
     - { name: Papers, url: papers/, weight: 2 }
     - { name: Blog, url: blogs/, weight: 3 }
@@ -26,49 +19,13 @@ menu:
 params:
   description: "This website hosts Chris Liu's research papers, blogs, CV, and contact information."
   author: Chris Liu
-  # googleAnalyticsID: "G-XXXXX"
-  DateFormat: "January 2006"
-  defaultTheme: light
-  hideFooter: false
-  disableThemeToggle: true
-  ShowShareButtons: false
-  ShowReadingTime: false
-  disableSpecial1stPost: true
-  disableAnchoredHeadings: true
-  ShowPostNavLinks: false
-  ShowBreadCrumbs: false
-  ShowCodeCopyButtons: true
-  ShowAllPagesInArchive: false
-  MainSections: ["papers", "blogs"]
-  ShowToc: false
-  disableScrollToTop: true
-  TocOpen: true
-  ShowWordCount: false
-  UseHugoToc: true
-  comments: false
-  math: true
   bio: "I'm a PhD student in the Department of Electrical and Computer Engineering at New York University. I'm interested in computational and clinical neuroscience, and I'm passionate about using data and modeling to drive scientific discovery and real-world impact."
-
-  assets:
-    disableScrollBarStyle: true
-  cover:
-    hiddenInList: false
-    hiddenInSingle: true
-  label:
-    text: "Chris Liu"
-    icon: favicon.ico
-    iconHeight: 18
 
 markup:
   goldmark:
     renderer:
       unsafe: true
     parser:
-      wrapStandAloneImageWithinParagraph: false
+      wrapStandAloneImageWithinParagraph: false # lets render-image.html emit <figure>
   highlight:
-    guessSyntax: true
-    style: autumn
-  tableOfContents:
-    endLevel: 2
-    ordered: false
-    startLevel: 2
+    noClasses: false # no inline colours: code stays monochrome and follows the scheme
