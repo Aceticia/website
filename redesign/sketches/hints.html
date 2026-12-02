@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>chris.earth hint mode</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0b3d91;text-decoration:underline;text-underline-offset:2px}a:hover{color:#000;background:#EEEE9E}
+</style>
+</helmet>
+<div style="min-height: 760px; background: #FFFFEA; color: #111; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 15px; line-height: 1.6; display: flex; flex-direction: column">
+  <div style="background: #EAFFFF; border-bottom: 1px solid #8888CC; padding: 6px 24px; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; align-items: center">
+    <span style="font-weight: 600">~/chris.earth/index</span>
+    <span><span style="background: #111; color: #FFFFEA; padding: 0 4px; font-size: 12px; margin-right: 2px">aa</span><a href="Papers.dc.html">Papers</a></span>
+    <span><span style="background: #111; color: #FFFFEA; padding: 0 4px; font-size: 12px; margin-right: 2px">as</span><a href="Post.dc.html">Blog</a></span>
+    <span><span style="background: #111; color: #FFFFEA; padding: 0 4px; font-size: 12px; margin-right: 2px">ad</span><a href="#">CV</a></span>
+    <span><span style="background: #111; color: #FFFFEA; padding: 0 4px; font-size: 12px; margin-right: 2px">af</span><a href="#">Mail</a></span>
+  </div>
+  <main style="flex: 1; width: 100%; max-width: 880px; margin: 0 auto; padding: 32px 24px; box-sizing: border-box; position: relative">
+    <h2 style="font-size: 15px; font-weight: 600; margin: 0">LOG</h2>
+    <div style="margin: 4px 0 0 4ch; display: grid; grid-template-columns: 8ch 6ch minmax(0, 1fr); column-gap: 2ch; row-gap: 4px">
+      <span style="color: #555">2026-11</span><span style="color: #555">paper</span><span><span style="background: #111; color: #FFFFEA; padding: 0 4px; font-size: 12px; margin-right: 4px">sa</span><a href="#">Scaling fMRI Foundation Models with Native-Space Data…</a></span>
+      <span style="color: #555">2026-11</span><span style="color: #7a5c00">post</span><span><span style="background: #EEEE9E; color: #111; padding: 0 4px; font-size: 12px; margin-right: 4px; outline: 1px solid #111"><b>s</b>s</span><a href="Post.dc.html">I guess a tree in New York or Triangulum are both good options</a></span>
+      <span style="color: #555">2026-02</span><span style="color: #555">paper</span><span><span style="background: #111; color: #FFFFEA; padding: 0 4px; font-size: 12px; margin-right: 4px">sd</span><a href="#">Neural and Computational Mechanisms Underlying One-shot…</a></span>
+      <span style="color: #555">2026-02</span><span style="color: #7a5c00">post</span><span><span style="background: #111; color: #FFFFEA; padding: 0 4px; font-size: 12px; margin-right: 4px">sf</span><a href="Post.dc.html">Uh, I think there is a face trapped in this brain</a></span>
+    </div>
+    <p style="margin: 12px 0 0 4ch; color: #555; font-size: 12px">home-row labels · <b>s</b> narrows, next key follows · esc cancels</p>
+
+    <div style="position: absolute; left: 24px; right: 24px; bottom: 0; background: #FFFFF4; border: 1px solid #8888CC; font-size: 14px">
+      <div style="display: grid; grid-template-columns: 6ch minmax(0, 1fr) 10ch; column-gap: 2ch; padding: 4px 12px; background: #EEEE9E"><span style="color: #555">post</span><span>blog/face-in-brain</span><span style="color: #555">2026-02</span></div>
+      <div style="display: grid; grid-template-columns: 6ch minmax(0, 1fr) 10ch; column-gap: 2ch; padding: 4px 12px"><span style="color: #555">post</span><span>blog/tree-or-triangulum</span><span style="color: #555">2026-11</span></div>
+      <div style="display: grid; grid-template-columns: 6ch minmax(0, 1fr) 10ch; column-gap: 2ch; padding: 4px 12px"><span style="color: #555">paper</span><span>papers/scaling-fmri-native-space</span><span style="color: #555">2026-11</span></div>
+    </div>
+  </main>
+  <div style="background: #FFFFEA; border-top: 1px solid #8888CC; padding: 4px 24px; font-size: 14px">:e blog/f<span style="background: #111; color: #FFFFEA">&#160;</span><span style="color: #555; margin-left: 24px">tab to complete · fuzzy over papers and posts</span></div>
+  <div style="background: #EAFFFF; border-top: 1px solid #8888CC; padding: 4px 24px; display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: 13px">
+    <span style="font-weight: 600">HINT</span><span>~/index</span><span style="flex: 1"></span><span>8 links</span><span>esc cancel</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
