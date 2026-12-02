@@ -1,0 +1,2 @@
+{{- /* Tufte sidenote: margin note on wide screens, tap-to-expand below the marker on narrow ones. Numbered by CSS counter. */ -}}
+<label for="sn-{{ .Ordinal }}" class="sn-ref" aria-label="sidenote"></label><input type="checkbox" id="sn-{{ .Ordinal }}" class="sn-toggle"><span class="sidenote">{{ .Inner | .Page.RenderString }}</span>

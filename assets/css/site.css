@@ -130,6 +130,42 @@ main:has(.papers) { max-width: 1040px; }
 .paper figure { margin: 24px 0; }
 .paper figure img { display: block; border: 1px solid var(--border); }
 
+/* blog post: mono chrome, serif prose; the right margin holds sidenotes on wide screens */
+hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
+main:has(.post) { max-width: 1012px; padding-top: 40px; }
+.post { max-width: 680px; counter-reset: sn; }
+.post .meta { font-size: 13px; margin-bottom: 8px; }
+.post h1 { font-size: 26px; line-height: 1.3; font-weight: 600; margin: 0 0 8px; }
+.post .lede { font-size: 14px; margin: 0 0 32px; }
+.prose { font: 18px/1.65 var(--serif); }
+.prose p { margin: 0 0 20px; }
+.prose h2, .prose h3, .prose h4 { font: 600 15px/1.6 var(--mono); margin: 32px 0 8px; }
+.prose h2::before { content: "## "; color: var(--dim); }
+.prose h3::before { content: "### "; color: var(--dim); }
+.prose code { font-size: 0.8em; }
+.prose pre code { font-size: 14px; }
+.prose > hr:first-child { display: none; } /* posts open with a rule that the meta block now replaces */
+figure { margin: 28px 0; }
+.prose figure { border: 1px solid var(--border); background: var(--bg); }
+.prose figure a, .prose figure a:hover { display: block; background: none; }
+.prose figure img { display: block; width: 100%; }
+figcaption { border-top: 1px solid var(--border); padding: 6px 12px; font: 13px/1.5 var(--mono); color: var(--dim); }
+
+.sn-ref { counter-increment: sn; cursor: pointer; }
+.sn-ref::after { content: counter(sn); font: 12px var(--mono); color: var(--link); vertical-align: super; line-height: 0; }
+.sn-toggle { position: absolute; opacity: 0; width: 1px; height: 1px; } /* hidden but focusable */
+.sn-ref:has(+ .sn-toggle:focus-visible) { outline: 2px solid var(--link); }
+.sidenote { font: 13px/1.5 var(--mono); color: var(--dim); }
+.sidenote::before { content: counter(sn) " "; color: var(--link); }
+@media (min-width: 1000px) {
+  .sidenote { float: right; clear: right; width: 260px; margin-right: -292px; border-top: 1px solid var(--border); padding-top: 8px; }
+  .sn-toggle { display: none; }
+}
+@media (max-width: 999px) {
+  .sidenote { display: none; }
+  .sn-toggle:checked + .sidenote { display: block; margin: 8px 0; padding-left: 12px; border-left: 2px solid var(--border); }
+}
+
 /* keyboard affordances mean nothing on touch-only devices */
 @media (hover: none) and (pointer: coarse) { .keys-only { display: none; } }
 

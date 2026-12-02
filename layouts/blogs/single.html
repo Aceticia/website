@@ -1,0 +1,16 @@
+{{- define "tagbar" }}
+{{- if or .PrevInSection .NextInSection }}<span class="dim">|</span>{{ end }}
+{{- with .PrevInSection }}<span>← <a href="{{ .RelPermalink }}" rel="prev">older</a></span>{{ end }}
+{{- with .NextInSection }}<span><a href="{{ .RelPermalink }}" rel="next">newer</a> →</span>{{ end }}
+{{- end }}
+
+{{- define "main" }}
+<article class="post">
+  <div class="dim meta">{{ .Date.Format "2006-01" }} · <a href="{{ "blogs/" | relURL }}">blog(7)</a> · {{ .ReadingTime }} min</div>
+  <h1>{{ .Title }}</h1>
+  {{- with .Params.summary }}<p class="dim lede">{{ . }}</p>{{ end }}
+  <div class="prose">
+  {{ .Content }}
+  </div>
+</article>
+{{- end }}
