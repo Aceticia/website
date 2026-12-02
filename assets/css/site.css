@@ -106,7 +106,7 @@ html:not(.js) .status { display: none; } /* nothing in it works without JS */
 #wild { position: absolute; left: 0; right: 0; bottom: 100%; padding: 4px 24px; background: var(--bar); border-top: 1px solid var(--border); display: flex; gap: 2ch; overflow: hidden; }
 #wild b { background: var(--hl); }
 .hints { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
-.hints span { position: absolute; transform: translate(-4px, -90%); padding: 0 3px; font: 600 12px/1.4 var(--mono); background: var(--hint-bg); color: var(--hint-fg); }
+.hints span { position: absolute; padding: 0 3px; font: 600 12px/1.4 var(--mono); background: var(--hint-bg); color: var(--hint-fg); }
 .hints i { font-style: normal; opacity: 0.5; }
 #help { max-width: 60ch; background: var(--bg); color: var(--fg); border: 1px solid var(--border); padding: 16px 24px; font: inherit; }
 #help::backdrop { background: rgb(0 0 0 / 0.25); }

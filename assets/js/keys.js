@@ -201,12 +201,19 @@
     hint = { box, newTab, typed: "", items: els.map((el, i) => {
       const r = el.getClientRects()[0], s = document.createElement("span");
       s.textContent = ls[i];
-      s.style.left = r.left + "px";
-      s.style.top = r.top + "px";
       box.append(s);
-      return { el, label: ls[i], s };
+      return { el, label: ls[i], s, r };
     }) };
     document.body.append(box);
+    // left of the link so its text stays readable, unless that would cover a neighbouring link;
+    // then over the link's own first letters. Clamped on screen (the sticky tag bar sits at y=0).
+    const rects = hint.items.map((x) => x.r);
+    for (const { s, r } of hint.items) {
+      const w = s.offsetWidth + 2, top = Math.max(0, r.top + (r.height - s.offsetHeight) / 2), bottom = top + s.offsetHeight;
+      const clash = rects.some((o) => o !== r && o.right > r.left - w + 4 && o.left < r.left && o.bottom > top && o.top < bottom); // 4px grace
+      s.style.left = Math.max(0, clash ? r.left : r.left - w) + "px";
+      s.style.top = top + "px";
+    }
     setMode(newTab ? "HINT (tab)" : "HINT");
     addEventListener("scroll", endHints, { once: true });
   };
