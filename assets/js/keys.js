@@ -227,7 +227,7 @@
     ["gg G", "top / bottom"], ["[[ ]]", "older / newer post"], ["f F", "link hints (F: new tab)"],
     ["/ n N", "search, next, previous"], ["*", "search the word under the mouse or the selection"],
     ["a K", "abstract: toggle in place / float"], ["y", "copy BibTeX of the highlighted paper"], ["v … y", "select papers, copy all their BibTeX"],
-    ["dd u", "delete a row (cosmetic) / undo"], ["q<x>", "record a macro (it records nothing)"],
+    ["dd u", "delete a row (cosmetic) / undo"], ["q<x>", "record a macro (it records nothing)"], ["p", "photo: dithered / original"],
     [":", "command line: papers blog cv log e help q"], [":colorscheme", "acme paper manuscript cyanotype ink acme-night"],
     [":set", "bg=dark bg=light keys nokeys"], ["?", "this help"],
   ];
@@ -375,6 +375,7 @@
     gg: top, G: bottom, "[[": () => rel("prev"), "]]": () => rel("next"),
     f: () => hints(false), F: () => hints(true), ":": () => cmdline(":"), "/": () => cmdline("/"), "?": help, Enter: open,
     n: () => jump(1), N: () => jump(-1), "*": star, a: toggleAbstract, K: peek, y: yank, v: visual, dd: del, u: undel,
+    p: () => { const f = $(".photo"); f ? f.classList.toggle("orig") : msg("no photo here"); },
     Escape: () => { endVisual(); clearSearch(); },
   };
   const isPrefix = (s) => s === "q" || Object.keys(MAP).some((k) => k.length > s.length && k.startsWith(s));

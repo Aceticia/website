@@ -14,11 +14,15 @@
     <p class="measure">{{ site.Params.bio }}</p>
   </div>
   <figure class="photo">
-    {{- with resources.Get "picture.png" }}
-    {{- $img := .Fill "352x440 Center webp" }}
-    <img src="{{ $img.RelPermalink }}" width="176" height="220" alt="Photo of Chris Liu">
-    {{- end }}
-    <figcaption>fig. 0 · chris.jpg</figcaption>
+    <div class="frame">
+      {{- with resources.Get "picture.png" }}{{ with .Fill "352x440 Center webp" }}
+      <img src="{{ .RelPermalink }}" width="176" height="220" alt="">
+      {{- end }}{{ end }}
+      {{- with resources.Get "picture-dither.png" }}
+      <div class="dither" role="img" aria-label="Photo of Chris Liu" style="--mask: url({{ .RelPermalink }})"></div>
+      {{- end }}
+    </div>
+    <figcaption>fig. 0 · chris.jpg <span class="dim keys-only">· p</span></figcaption>
   </figure>
 </div>
 
