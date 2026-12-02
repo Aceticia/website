@@ -10,7 +10,7 @@
     {{- $name := $a }}
     {{- if and $.short (gt (len $parts) 1) }}
       {{- $name = "" }}
-      {{- range first (sub (len $parts) 1) $parts }}{{ $name = printf "%s%s. " $name (substr . 0 1) }}{{ end }}
+      {{- range first (sub (len $parts) 1) $parts }}{{ $name = printf "%s%s.\u00a0" $name (substr . 0 1) }}{{ end }}
       {{- $name = printf "%s%s" $name (index (last 1 $parts) 0) }}
     {{- end }}
     {{- if eq $a "..." }}{{ $name = "…" }}{{ end }}
