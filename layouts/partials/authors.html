@@ -1,5 +1,5 @@
-{{- /* (dict "authors" slice "short" bool): initials, owner bolded; short elides long lists */ -}}
-{{- $owner := slice "Xujin Chris Liu" "Xujin Liu" }}
+{{- /* (dict "authors" slice "short" bool): owner in bold; short = initials and long lists elided around the owner */ -}}
+{{- $owner := site.Params.ownerNames }}
 {{- $all := .authors }}
 {{- $n := len $all }}
 {{- $out := slice }}

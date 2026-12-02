@@ -29,9 +29,10 @@
 
 <div class="sechead"><h2>LOG</h2><span class="dim">papers + posts, newest first</span></div>
 {{ partial "log.html" (dict "pages" (first $shown $log)) }}
-{{- with sub (len $log) $shown }}{{ if gt . 0 }}
-<p class="dim small">{{ . }} older entries — <a href="{{ "archive/" | relURL }}">the full log</a> or <a href="{{ "papers/" | relURL }}">papers</a><span class="keys-only"> (or <b>:log</b>)</span></p>
-{{- end }}{{ end }}
+{{- $older := sub (len $log) $shown }}
+{{- if gt $older 0 }}
+<p class="dim small">{{ $older }} older entries — <a href="{{ "archive/" | relURL }}">the full log</a> or <a href="{{ "papers/" | relURL }}">papers</a><span class="keys-only"> (or <b>:log</b>)</span></p>
+{{- end }}
 
 <div class="keys-only">
 <h2>KEYS</h2>

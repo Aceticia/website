@@ -7,7 +7,6 @@ tags: ["Fun", "Tools"]
 cover:
     image: "cover.jpg"
     alt: "A night sky photo annotated with constellations."
-    relative: true
 ---
 
 ---

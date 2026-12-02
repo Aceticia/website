@@ -1,3 +1,4 @@
+{{- $path := cond .IsHome "/index" .RelPermalink -}}
 <!DOCTYPE html>
 <html lang="{{ site.Language }}">
 <head>
@@ -24,7 +25,7 @@
 </head>
 <body>
 <nav class="tagbar">
-  <b>~/chris.earth{{ if .IsHome }}/index{{ else }}{{ .RelPermalink }}{{ end }}</b>
+  <b>~/chris.earth{{ $path }}</b>
   {{- range site.Menus.main }}
   {{- $u := .URL | relURL }}
   <a href="{{ $u }}"{{ if eq $u $.RelPermalink }} aria-current="page"{{ else if and (ne $u "/") (hasPrefix $.RelPermalink $u) }} aria-current="true"{{ end }}>{{ .Name }}</a>
@@ -34,10 +35,11 @@
 <main>
 {{- block "main" . }}{{ end }}
 </main>
-{{- /* status line: JS only. Keyboard parts hide on touch and when keys are off; path + scheme picker stay. */}}
+{{- /* status line: shown only with JS. Keyboard parts hide on touch and when keys are off.
+       The picker's options are the one list of colour schemes (keys.js reads them; site.css defines them). */}}
 <footer class="status" aria-label="status line">
   <b id="mode" class="keys-only">NORMAL</b>
-  <span class="path">~{{ if .IsHome }}/index{{ else }}{{ .RelPermalink }}{{ end }}</span>
+  <span class="path">~{{ $path }}</span>
   <span class="trace keys-only" aria-hidden="true">⣀⣠⡤⠤⠴⠶⠒⠚⠉⠙⠒⠦⣄⣀⣀⡠⠔⠊⠉⠑⠢⣄⣀⣀⣀⣠⠤⠖⠋⠉⠉⠙⠲⢤⣀</span>
   <span id="showcmd" class="keys-only"></span>
   <span id="msg" role="status"></span>

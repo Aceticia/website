@@ -1,18 +1,16 @@
+{{- /* Markdown images: responsive WebP for bundle images; block images become figures with a "fig N" caption from the title */ -}}
 {{- $img := .Page.Resources.Get .Destination }}
-{{- $src := .Destination | safeURL }}
-{{- $attrs := "" }}
+{{- $tag := "" }}
 {{- if and $img (in (slice "jpeg" "png" "webp") $img.MediaType.SubType) }}
-  {{- $s := $img.Resize (printf "%dx webp" (math.Min $img.Width 680 | int)) }}
-  {{- $l := $img.Resize (printf "%dx webp" (math.Min $img.Width 1360 | int)) }}
-  {{- $src = $s.RelPermalink }}
-  {{- $attrs = printf ` srcset="%s %dw, %s %dw" sizes="(min-width: 728px) 680px, 100vw" width="%d" height="%d"` $s.RelPermalink $s.Width $l.RelPermalink $l.Width $s.Width $s.Height | safeHTMLAttr }}
+  {{- $tag = partial "img.html" (dict "img" $img "alt" .PlainText) }}
+{{- else }}
+  {{- $tag = printf `<img src="%s" alt="%s" loading="lazy">` (.Destination | safeURL) (htmlEscape .PlainText) | safeHTML }}
 {{- end }}
-{{- $tag := printf `<img src="%s" alt="%s"%s loading="lazy">` $src (htmlEscape .PlainText) $attrs }}
 {{- if .IsBlock }}
 <figure>
-  <a href="{{ with $img }}{{ .RelPermalink }}{{ else }}{{ $src }}{{ end }}">{{ $tag | safeHTML }}</a>
+  <a href="{{ with $img }}{{ .RelPermalink }}{{ else }}{{ $.Destination | safeURL }}{{ end }}">{{ $tag }}</a>
   {{- with .Title }}<figcaption>fig {{ add $.Ordinal 1 }} · {{ . | $.Page.RenderString }}</figcaption>{{ end }}
 </figure>
 {{- else }}
-{{- $tag | safeHTML }}
+{{- $tag }}
 {{- end }}

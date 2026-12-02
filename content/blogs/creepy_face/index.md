@@ -8,7 +8,6 @@ aliases: ["/this_and_that/creepy_face/"]
 cover:
     image: "face.png"
     alt: "A creepy face in a fMRI scan."
-    relative: true
 ---
 
 ---

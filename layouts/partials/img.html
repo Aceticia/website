@@ -1,0 +1,5 @@
+{{- /* (dict "img" image-resource "alt" string): <img> as 680w/1360w WebP (never upscaled), sized, lazy */ -}}
+{{- $s := .img.Resize (printf "%dx webp" (math.Min .img.Width 680 | int)) }}
+{{- $l := .img.Resize (printf "%dx webp" (math.Min .img.Width 1360 | int)) -}}
+<img src="{{ $s.RelPermalink }}" srcset="{{ $s.RelPermalink }} {{ $s.Width }}w, {{ $l.RelPermalink }} {{ $l.Width }}w" sizes="(min-width: 728px) 680px, 100vw" width="{{ $s.Width }}" height="{{ $s.Height }}" alt="{{ .alt }}" loading="lazy">
+{{- /**/ -}}

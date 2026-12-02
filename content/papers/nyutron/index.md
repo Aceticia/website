@@ -4,14 +4,9 @@ date: 2023-10-18
 tags: ["Clinical NLP", "Language Models", "Medical AI"]
 author: ["Lavender Yao Jiang", "Xujin Chris Liu", "...", "Eric Karl Oermann"]
 description: "We trained a large language model for medical language (NYUTron) and subsequently fine-tuned it across a wide range of clinical and operational predictive tasks, and found that it outperforms traditional models while being much easier to deploy."
-summary: "We trained a large language model for medical language (NYUTron) and subsequently fine-tuned it across a wide range of clinical and operational predictive tasks, and found that it outperforms traditional models while being much easier to deploy."
 cover:
     image: "nyutron.webp"
     alt: "Health system-scale language models are all-purpose prediction engines"
-    relative: true
-editPost:
-    URL: "https://www.nature.com/articles/s41586-023-06160-y"
-    Text: "Nature"
 venue: "Nature"
 topics: ["clinical", "LLM"]
 links:

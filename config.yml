@@ -19,6 +19,7 @@ menu:
 params:
   description: "This website hosts Chris Liu's research papers, blogs, CV, and contact information."
   author: Chris Liu
+  ownerNames: ["Xujin Chris Liu", "Xujin Liu"] # how my name appears in author lists: bolded, and ● when first
   bio: "I'm a PhD student in the Department of Electrical and Computer Engineering at New York University. I'm interested in computational and clinical neuroscience, and I'm passionate about using data and modeling to drive scientific discovery and real-world impact."
 
 markup:

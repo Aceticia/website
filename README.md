@@ -19,7 +19,8 @@ hugo new content papers/<slug>/index.md
 ```
 
 Fill in the front matter (the archetype documents each field). Put the thumbnail (`thumbnail.png`) and any local
-PDF next to `index.md`. `author` is the full list in order; the ● first-author mark is derived from `author[0]`.
+PDF next to `index.md`. `author` is the full list in order; your name (any spelling listed in `params.ownerNames`
+in `config.yml`) is bolded, and the ● first-author mark is derived from `author[0]`.
 `links` takes any of `paper pdf code data weights website blog`; a relative value points at a file in the bundle.
 
 ## Add a blog post
@@ -46,5 +47,6 @@ uv run tools/dither.py   # assets/picture.png -> assets/picture-dither.png; tune
 
 ## Colour schemes
 
-Defined as CSS custom properties at the top of `assets/css/site.css`. Keep every text/background pair at
-4.5:1 contrast or better.
+Each scheme is a block of CSS custom properties at the top of `assets/css/site.css`; the picker's `<option>` list in
+`layouts/_default/baseof.html` names them (the first is the default) and `keys.js` reads it from there. To add one, add
+both, and list it in `DARK` in `keys.js` if it is dark. Keep every text/background pair at 4.5:1 contrast or better.

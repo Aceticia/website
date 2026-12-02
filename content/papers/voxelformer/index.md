@@ -4,14 +4,9 @@ date: 2025-09-25
 tags: ["fMRI", "Deep Learning", "Neuroscience"]
 author: ["Chenqian Le", "Yilin Zhao", "Nikasadat Emami", "Kushagra Yadav", "Xujin Chris Liu", "Xupeng Chen", "Yao Wang"]
 description: "VoxelFormer is a lightweight transformer architecture that enables multi-subject training for visual decoding from fMRI."
-summary: "VoxelFormer is a lightweight transformer architecture that enables multi-subject training for visual decoding from fMRI."
 cover:
     image: "voxel_former_thumbnail.png"
     alt: "VoxelFormer: Parameter-Efficient Multi-Subject Visual Decoding from fMRI"
-    relative: true
-editPost:
-    URL: "https://cmsworkshops.com/NER2025/view_paper.php?PaperNum=1300"
-    Text: "IEEE NER 2025 Spotlight poster"
 venue: "IEEE NER 2025 Spotlight poster"
 topics: ["fMRI", "decoding"]
 links:

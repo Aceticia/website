@@ -4,11 +4,9 @@ date: 2026-01-28
 tags: ["EEG", "Language Models", "Medical AI"]
 author: ["Xujin Chris Liu", "Yao Wang", "Eric Karl Oermann"]
 description: "We investigate how token granularity and model size affect EEG-language model performance in both in-distribution and cross-site scenarios, and find that token granularity is a critical, task-dependent scaling dimension for clinical EEG models, sometimes more important than model size."
-summary: "We investigate how token granularity and model size affect EEG-language model performance in both in-distribution and cross-site scenarios, and find that token granularity is a critical, task-dependent scaling dimension for clinical EEG models, sometimes more important than model size."
 cover:
     image: "thumbnail.png"
     alt: "Dissecting EEG-Language Models: Token Granularity, Model Size, and Cross-Site Generalization"
-    relative: true
 venue: "preprint"
 topics: ["EEG", "LLM"]
 links:

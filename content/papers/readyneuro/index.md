@@ -4,14 +4,9 @@ date: 2026-11-25
 tags: ["fMRI", "Foundation Models", "Neuroscience", "Deep Learning"]
 author: ["Xujin Chris Liu", "Connor Lane", "Hassan Muhammad", "Tanishq Abraham", "Paul Scotti"]
 description: "We skip nonlinear template warping, preprocess most of OpenNeuro's eligible fMRI into the 22,373-hour ReadyNeuro corpus, and pretrain CortexMAE-ReadyNeuro on it. Native-space pretraining performs roughly on par with template-space pretraining."
-summary: "We skip nonlinear template warping, preprocess most of OpenNeuro's eligible fMRI into the 22,373-hour ReadyNeuro corpus, and pretrain CortexMAE-ReadyNeuro on it. Native-space pretraining performs roughly on par with template-space pretraining."
 cover:
     image: "readyneuro_thumbnail.png"
     alt: "Scaling fMRI Foundation Models with Native-Space Data from Heterogeneous Public Studies"
-    relative: true
-editPost:
-    URL: "https://openreview.net/forum?id=rLMKAJCLc1"
-    Text: "NeurIPS 2026 Workshop on Foundation Models for the Brain and Body"
 venue: "NeurIPS 2026 Workshop on Foundation Models for the Brain and Body"
 topics: ["fMRI", "foundation"]
 links:

@@ -6,11 +6,7 @@
   <p class="links">{{ partial "paperlinks.html" . }}</p>
 
   {{- with .Params.cover.image }}{{ with $.Resources.Get . }}
-  {{- $s := .Resize "680x webp" }}{{ $l := .Resize (printf "%dx webp" (math.Min .Width 1360 | int)) }}
-  <figure>
-    <img src="{{ $s.RelPermalink }}" srcset="{{ $s.RelPermalink }} 680w, {{ $l.RelPermalink }} {{ $l.Width }}w" sizes="(min-width: 728px) 680px, 100vw"
-      width="{{ $s.Width }}" height="{{ $s.Height }}" loading="lazy" alt="{{ $.Params.cover.alt | default $.Title }}">
-  </figure>
+  <figure>{{ partial "img.html" (dict "img" . "alt" ($.Params.cover.alt | default $.Title)) }}</figure>
   {{- end }}{{ end }}
 
   {{- with .Params.abstract }}

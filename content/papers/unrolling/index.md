@@ -5,14 +5,9 @@ date: 2026-01-26
 tags: ["Machine Learning", "EEG", "Graph Neural Networks"]
 author: ["Junyi Yao", "Parham Eftekhar", "Gene Cheung", "Xujin Chris Liu", "Yao Wang", "Wei Hu"]
 description: "We build lightweight and interpretable transformer-like neural nets by unrolling a spectral denoising algorithm for signals on a balanced signed graph---graph with no cycles of odd number of negative edges. Experiments show that our method achieves classification performance comparable to representative deep learning schemes, while employing dramatically fewer parameters."
-summary: "We build lightweight and interpretable transformer-like neural nets by unrolling a spectral denoising algorithm for signals on a balanced signed graph---graph with no cycles of odd number of negative edges. Experiments show that our method achieves classification performance comparable to representative deep learning schemes, while employing dramatically fewer parameters." 
 cover:
     image: "thumbnail.png"
     alt: "Lightweight Transformer for EEG Classification via Balanced Signed Graph Algorithm Unrolling"
-    relative: true
-editPost:
-    URL: "https://openreview.net/forum?id=zxsLio384j"
-    Text: "OpenReview"
 venue: "OpenReview"
 topics: ["EEG", "graph"]
 links:

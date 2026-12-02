@@ -32,7 +32,16 @@ def atkinson(px, w, h):
     return [int(v) for v in px]
 
 
+def check():
+    """Mid-grey dithers to roughly half ink; pure black/white stay solid."""
+    assert atkinson([0.0] * 16, 4, 4) == [0] * 16
+    assert atkinson([255.0] * 16, 4, 4) == [255] * 16
+    grey = atkinson([128.0] * 400, 20, 20)
+    assert 0.3 < grey.count(0) / 400 < 0.7, grey.count(0)
+
+
 def main(src="assets/picture.png", dst="assets/picture-dither.png"):
+    check()
     img = ImageOps.fit(Image.open(src).convert("L"), (W, H), Image.LANCZOS)
     img = ImageOps.autocontrast(img, cutoff=CONTRAST_CUTOFF)
     bw = atkinson([255 * (v / 255) ** GAMMA for v in img.tobytes()], W, H)
@@ -45,11 +54,3 @@ def main(src="assets/picture.png", dst="assets/picture-dither.png"):
 
 if __name__ == "__main__":
     main(*sys.argv[1:])
-
-
-def _check():
-    """Mid-grey dithers to roughly half ink; pure black/white stay solid."""
-    assert atkinson([0.0] * 16, 4, 4) == [0] * 16
-    assert atkinson([255.0] * 16, 4, 4) == [255] * 16
-    grey = atkinson([128.0] * 400, 20, 20)
-    assert 0.3 < grey.count(0) / 400 < 0.7, grey.count(0)

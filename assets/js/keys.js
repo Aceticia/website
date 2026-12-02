@@ -253,7 +253,7 @@
     ["/ n N", "search, next, previous"], ["*", "search the word under the mouse or the selection"],
     ["a K", "abstract: toggle in place / float"], ["y", "copy BibTeX (highlighted paper, or this paper's page)"], ["v … y", "select papers, copy all their BibTeX"],
     ["p", "photo: dithered / original"], ["dd u", "delete a row (cosmetic) / undo"], ["q&lt;x&gt;", "record a macro (it records nothing)"],
-    [":", "command line: papers blog log cv home e help q"], [":colorscheme", "acme-night acme paper manuscript cyanotype ink"],
+    [":", "command line: papers blog log cv home e help q"], [":colorscheme", "switch theme (Tab completes the names)"],
     [":set", "bg=dark bg=light keys nokeys"], ["?", "this help"],
   ];
   const help = () => {
@@ -282,10 +282,10 @@
   });
 
   // ---- colour schemes: the picker and :colorscheme / :set bg= ----------------
-  const SCHEMES = ["acme-night", "acme", "paper", "manuscript", "cyanotype", "ink"];
-  const DARK = ["acme-night", "ink"];
-  const scheme = () => root.dataset.scheme || "acme-night";
   const pick = $("#schemepick"), picker = $("select", pick);
+  const SCHEMES = [...picker.options].map((o) => o.value); // the first is the default
+  const DARK = ["acme-night", "ink"];
+  const scheme = () => root.dataset.scheme || SCHEMES[0];
   const setScheme = (n) => {
     root.dataset.scheme = picker.value = n;
     store("scheme", n);
@@ -316,7 +316,7 @@
     },
     set: (arg) => {
       if (arg === "keys" || arg === "nokeys") return setKeys(arg === "keys");
-      if (arg === "bg=dark") return setScheme(store("scheme-dark") || "acme-night");
+      if (arg === "bg=dark") return setScheme(store("scheme-dark") || SCHEMES[0]);
       if (arg === "bg=light") return setScheme(store("scheme-light") || "acme");
       if (arg === "bg") return msg(`background=${DARK.includes(scheme()) ? "dark" : "light"}`);
       if (arg === "nu") return msg("no line numbers here, by design");
