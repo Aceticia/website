@@ -1,7 +1,9 @@
+{{- /* (dict "pages" pages "summaries" bool) */ -}}
 <ol class="log">
-{{- range . }}
+{{- range .pages }}
   <li><span class="dim">{{ .Date.Format "2006-01" }}</span>
     {{- if eq .Section "papers" }}<span class="dim">paper</span>{{ else }}<span class="accent">post</span>{{ end -}}
-    <a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+    <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+    {{- if $.summaries }}{{ with .Params.summary }}<span class="sum dim">{{ . }}</span>{{ end }}{{ end }}</li>
 {{- end }}
 </ol>

@@ -104,6 +104,7 @@
     setCur(items().indexOf(r));
     msg("1 line restored");
   };
+  const half = (d) => scrollBy({ top: (d * innerHeight) / 2, behavior: "instant" });
 
   // ---- abstracts: a toggles in place, K floats ------------------------------
   let float = null;
@@ -117,10 +118,10 @@
     float.className = "float";
     float.innerHTML = src.innerHTML;
     document.body.append(float);
-    const r = row().querySelector("a").getBoundingClientRect(), h = float.offsetHeight;
-    float.style.left = r.left + "px";
-    float.style.top = (r.bottom + h + 48 < innerHeight ? r.bottom + 4 : Math.max(4, r.top - h - 4)) + "px";
-    addEventListener("scroll", closeFloat, { once: true });
+    const r = row().getBoundingClientRect(), t = row().querySelector("a").getBoundingClientRect(), h = float.offsetHeight;
+    const below = r.bottom + h + 48 < innerHeight || r.top - h < 60;
+    float.style.left = t.left + scrollX + "px";
+    float.style.top = (below ? r.bottom + 4 : r.top - h - 4) + scrollY + "px";
   };
 
   // ---- / search, n N, * ------------------------------------------------------
@@ -150,7 +151,7 @@
     paint();
     if (!hits.length) return msg(`E486: Pattern not found: ${pat}`, true);
     const r = hits[hi].getBoundingClientRect();
-    if (r.top < 40 || r.bottom > innerHeight - 60) scrollBy({ top: r.top - innerHeight / 3, behavior: "instant" });
+    if (r.top < 70 || r.bottom > innerHeight - 60) scrollBy({ top: r.top - innerHeight / 3, behavior: "instant" });
     msg(`/${pat}  [${hi + 1}/${hits.length}]`);
   };
   const firstInView = () => Math.max(0, hits.findIndex((r) => r.getBoundingClientRect().top >= 0));
@@ -182,7 +183,12 @@
   const HOME = "asdfjkl;";
   // ponytail: fixed-length labels (1, 2 or 3 chars), no weighting by position
   const labels = (n) => { let L = [""]; do L = L.flatMap((p) => [...HOME].map((c) => p + c)); while (L.length < n); return L.slice(0, n); };
-  const visible = (el) => { const r = el.getClientRects()[0]; return r && r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
+  const visible = (el) => {
+    const r = el.getClientRects()[0];
+    if (!r || !r.width || r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return false;
+    const hit = document.elementFromPoint(Math.min(r.left + 4, innerWidth - 1), Math.min(Math.max(r.top + r.height / 2, 0), innerHeight - 1));
+    return el.contains(hit) || !!hit?.closest(".hints"); // not covered by the sticky bars
+  };
   let hint = null;
   const endHints = () => { hint?.box.remove(); hint = null; removeEventListener("scroll", endHints); setMode("NORMAL"); };
   const hints = (newTab) => {
@@ -227,7 +233,7 @@
     ["gg G", "top / bottom"], ["[[ ]]", "older / newer post"], ["f F", "link hints (F: new tab)"],
     ["/ n N", "search, next, previous"], ["*", "search the word under the mouse or the selection"],
     ["a K", "abstract: toggle in place / float"], ["y", "copy BibTeX of the highlighted paper"], ["v … y", "select papers, copy all their BibTeX"],
-    ["dd u", "delete a row (cosmetic) / undo"], ["q<x>", "record a macro (it records nothing)"], ["p", "photo: dithered / original"],
+    ["^d ^u", "half a page down / up"], ["dd u", "delete a row (cosmetic) / undo"], ["q<x>", "record a macro (it records nothing)"], ["p", "photo: dithered / original"],
     [":", "command line: papers blog cv log e help q"], [":colorscheme", "acme paper manuscript cyanotype ink acme-night"],
     [":set", "bg=dark bg=light keys nokeys"], ["?", "this help"],
   ];
@@ -237,12 +243,22 @@
       d = document.createElement("dialog");
       d.id = "help";
       d.innerHTML = `<h2>KEYS</h2><dl class="keys">${HELP.map(([k, v]) => `<dt>${k.replace("<", "&lt;").replace(">", "&gt;")}</dt><dd>${v}</dd>`).join("")}</dl>
-        <p class="dim small">Esc or ? closes · <b>:set nokeys</b> or the status-line button turns keys off</p>`;
+        <p class="dim small">Esc or ? closes · <b>:set nokeys</b> or the status-line button turns keys off</p>
+        <form method="dialog"><button class="btn">close</button></form>`;
       d.addEventListener("click", (e) => e.target === d && d.close());
       document.body.append(d);
     }
     d.open ? d.close() : d.showModal();
   };
+
+  $("#helpbtn").addEventListener("click", help);
+
+  // ---- copy buttons (work with keys off and on touch) ----------------------
+  $$("[data-copy]").forEach((b) => {
+    b.hidden = false;
+    b.addEventListener("click", () => navigator.clipboard.writeText($(b.dataset.copy).textContent.trim())
+      .then(() => (b.textContent = "copied"), () => (b.textContent = "copy failed")));
+  });
 
   // ---- : command line ------------------------------------------------------
   let index = null;
@@ -251,12 +267,17 @@
   const SET = ["keys", "nokeys", "bg=dark", "bg=light", "nu"];
   const SCHEMES = ["acme", "paper", "manuscript", "cyanotype", "ink", "acme-night"];
   const DARK = ["ink", "acme-night"];
-  const scheme = () => root.dataset.scheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "ink" : "acme");
+  const scheme = () => root.dataset.scheme || "acme-night";
   const setScheme = (n) => {
     root.dataset.scheme = n;
     store("scheme", n);
     store(DARK.includes(n) ? "scheme-dark" : "scheme-light", n); // remembered for :set bg=
+    picker.value = n;
   };
+  const picker = $("#schemesel");
+  picker.hidden = false;
+  picker.value = scheme();
+  picker.addEventListener("change", () => setScheme(picker.value));
   const QUIPS = ["this is a website; there is nothing to quit", "close the tab, perhaps?", "E37: No write since last change (there was never a write)", "E37: still here"];
   let quits = 0;
   const CMDS = {
@@ -273,7 +294,7 @@
     },
     set: (arg) => {
       if (arg === "keys" || arg === "nokeys") return setKeys(arg === "keys");
-      if (arg === "bg=dark") return setScheme(store("scheme-dark") || "ink");
+      if (arg === "bg=dark") return setScheme(store("scheme-dark") || "acme-night");
       if (arg === "bg=light") return setScheme(store("scheme-light") || "acme");
       if (arg === "bg") return msg(`background=${DARK.includes(scheme()) ? "dark" : "light"}`);
       if (arg === "nu") return msg("no line numbers here, by design");
@@ -382,9 +403,13 @@
   let pending = "", timer;
   const showcmd = (s) => { pending = s; $("#showcmd").textContent = s; };
   addEventListener("keydown", (e) => {
-    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.defaultPrevented || e.metaKey || e.altKey) return;
     const t = e.target;
     if (t.isContentEditable || t.matches?.("input:not([type=checkbox]), textarea, select")) return;
+    if (e.ctrlKey) { // the one modifier binding, as in vim: ^d / ^u half-page scroll; every other ctrl combo is left alone
+      if (keysOn && !hint && !e.shiftKey && (e.key === "d" || e.key === "u")) { e.preventDefault(); poke(); half(e.key === "d" ? 1 : -1); }
+      return;
+    }
     if (hint) return hintKey(e);
     if (!keysOn || e.key === "Shift") return;
     const help_ = $("#help");

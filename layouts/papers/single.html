@@ -1,6 +1,6 @@
 {{- define "main" }}
 <article class="paper">
-  <div class="dim small">{{ .Date.Format "2006-01" }} · <a href="{{ "papers/" | relURL }}">papers(7)</a>{{ with .Params.venue }} · <i>{{ . }}</i>{{ end }}</div>
+  <div class="dim small">{{ .Date.Format "2006-01" }} · <a href="{{ "papers/" | relURL }}">papers</a>{{ with .Params.venue }} · <i>{{ . }}</i>{{ end }}</div>
   <h1>{{ .Title }}</h1>
   <p class="small">{{ partial "authors.html" (dict "authors" .Params.author "short" false) }}</p>
   <p>{{ partial "paperlinks.html" . }}</p>
@@ -22,8 +22,8 @@
   {{ $.RenderString (dict "display" "block") . }}
   {{- end }}
   {{- with .Params.bibtex }}
-  <h2 id="bibtex">BibTeX</h2>
-  <pre><code>{{ . }}</code></pre>
+  <h2 id="bibtex">BibTeX <button class="btn" type="button" data-copy="#bibtex-src" hidden>copy</button></h2>
+  <pre id="bibtex-src"><code>{{ . }}</code></pre>
   {{- end }}
   {{ .Content }}
 </article>

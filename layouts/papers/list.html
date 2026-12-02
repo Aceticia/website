@@ -10,7 +10,7 @@
 {{- end }}
 <div class="papers">
 <div class="sechead">
-  <h1>PAPERS(7) <span class="dim">— {{ len .Pages }} entries · ● first author</span></h1>
+  <h1>PAPERS <span class="dim">— {{ len .Pages }} entries · ● first author</span></h1>
   <span class="dim keys-only">j/k move · enter open · a abstract · y copy bibtex</span>
 </div>
 <div class="prow phead dim" aria-hidden="true"><span></span><span>date</span><span>title / authors</span><span>topic</span><span>links</span></div>
@@ -30,7 +30,7 @@
       {{- end }}
     </div>
     <span class="dim small">{{ delimit .Params.topics " · " }}</span>
-    <span class="small">{{ partial "paperlinks.html" . }}</span>
+    <span class="small links">{{ partial "paperlinks.html" . }}</span>
   </li>
 {{- end }}
 </ol>

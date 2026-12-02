@@ -7,9 +7,9 @@
 <div class="man-top">
   <div>
     <h2>NAME</h2>
-    <p>chris liu — builds foundation models for brain data</p>
+    <p>Xujin Chris Liu — PhD student at NYU; builds foundation models for brain data</p>
     <h2>SYNOPSIS</h2>
-    <p><b>chris</b> [<b>--fmri</b>] [<b>--eeg</b>] [<b>--ieeg</b>] [<b>--self-supervised</b>] <i>question</i> ...</p>
+    <p class="synopsis"><b>chris</b> <span>[<b>--fmri</b>]</span> <span>[<b>--eeg</b>]</span> <span>[<b>--ieeg</b>]</span> <span>[<b>--self-supervised</b>]</span> <span><i>question</i> ...</span></p>
     <h2>DESCRIPTION</h2>
     <p class="measure">{{ site.Params.bio }}</p>
   </div>
@@ -27,9 +27,9 @@
 </div>
 
 <div class="sechead"><h2>LOG</h2><span class="dim">papers + posts, newest first</span></div>
-{{ partial "log.html" (first $shown $log) }}
+{{ partial "log.html" (dict "pages" (first $shown $log)) }}
 {{- with sub (len $log) $shown }}{{ if gt . 0 }}
-<p class="dim small">{{ . }} older entries — <a href="{{ "archive/" | relURL }}">log</a>, <a href="{{ "papers/" | relURL }}">papers(7)</a> or <b>:log</b></p>
+<p class="dim small">{{ . }} older entries — <a href="{{ "archive/" | relURL }}">the full log</a> or <a href="{{ "papers/" | relURL }}">papers</a><span class="keys-only"> (or <b>:log</b>)</span></p>
 {{- end }}{{ end }}
 
 <div class="keys-only">

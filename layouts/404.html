@@ -1,8 +1,13 @@
 {{- define "main" }}
 <div class="man">
 <h2>404</h2>
-<p>E447: Can't find file "<span id="missing"></span>" in path</p>
-<p>Try <a href="{{ "" | relURL }}">the index</a>, <a href="{{ "archive/" | relURL }}">the log</a>, or <b>:e</b> with a guess.</p>
+<p>E447: Can't find file<span id="missing"></span> in path</p>
+<p>Try <a href="{{ "" | relURL }}">the index</a> or <a href="{{ "archive/" | relURL }}">the full log</a><span class="keys-only">, or <b>:e</b> with a guess</span>.</p>
 </div>
-<script>document.getElementById("missing").textContent = location.pathname</script>
+<script>addEventListener("DOMContentLoaded", () => { // show the URL the visitor asked for, not /404.html
+  const p = location.pathname;
+  document.getElementById("missing").textContent = ` "${p}"`;
+  document.querySelector(".tagbar b").textContent = "~/chris.earth" + p;
+  document.querySelector(".status .path").textContent = "~" + p;
+});</script>
 {{- end }}

@@ -6,11 +6,16 @@
 
 {{- define "main" }}
 <article class="post">
-  <div class="dim meta">{{ .Date.Format "2006-01" }} · <a href="{{ "blogs/" | relURL }}">blog(7)</a> · {{ .ReadingTime }} min</div>
+  <div class="dim meta">{{ .Date.Format "2006-01" }} · <a href="{{ "blogs/" | relURL }}">blog</a> · {{ .ReadingTime }} min</div>
   <h1>{{ .Title }}</h1>
   {{- with .Params.summary }}<p class="dim lede">{{ . }}</p>{{ end }}
   <div class="prose">
   {{ .Content }}
   </div>
+  <nav class="postnav" aria-label="more posts">
+    <span>{{ with .PrevInSection }}← <a href="{{ .RelPermalink }}">{{ .Title }}</a>{{ end }}</span>
+    <a href="{{ "blogs/" | relURL }}">all posts</a>
+    <span>{{ with .NextInSection }}<a href="{{ .RelPermalink }}">{{ .Title }}</a> →{{ end }}</span>
+  </nav>
 </article>
 {{- end }}

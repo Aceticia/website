@@ -26,22 +26,27 @@
 <nav class="tagbar">
   <b>~/chris.earth{{ if .IsHome }}/index{{ else }}{{ .RelPermalink }}{{ end }}</b>
   {{- range site.Menus.main }}
-  <a href="{{ .URL | relURL }}">{{ .Name }}</a>
+  {{- $u := .URL | relURL }}
+  <a href="{{ $u }}"{{ if eq $u $.RelPermalink }} aria-current="page"{{ else if and (ne $u "/") (hasPrefix $.RelPermalink $u) }} aria-current="true"{{ end }}>{{ .Name }}</a>
   {{- end }}
   {{- block "tagbar" . }}{{ end }}
 </nav>
 <main>
 {{- block "main" . }}{{ end }}
 </main>
+{{- /* status line: JS only. Keyboard parts hide on touch and when keys are off; path + scheme picker stay. */}}
 <footer class="status" aria-label="status line">
-  <b id="mode">NORMAL</b>
+  <b id="mode" class="keys-only">NORMAL</b>
   <span class="path">~{{ if .IsHome }}/index{{ else }}{{ .RelPermalink }}{{ end }}</span>
-  <span class="trace" aria-hidden="true">⣀⣠⡤⠤⠴⠶⠒⠚⠉⠙⠒⠦⣄⣀⣀⡠⠔⠊⠉⠑⠢⣄⣀⣀⣀⣠⠤⠖⠋⠉⠉⠙⠲⢤⣀</span>
+  <span class="trace keys-only" aria-hidden="true">⣀⣠⡤⠤⠴⠶⠒⠚⠉⠙⠒⠦⣄⣀⣀⡠⠔⠊⠉⠑⠢⣄⣀⣀⣀⣠⠤⠖⠋⠉⠉⠙⠲⢤⣀</span>
   <span id="showcmd" class="keys-only"></span>
   <span id="msg" role="status"></span>
-  <span class="keys-only">? help</span>
-  <span id="line"></span>
-  <span id="pos"></span>
+  <button id="helpbtn" class="keys-only" type="button">? help</button>
+  <span id="line" class="keys-only"></span>
+  <span id="pos" class="keys-only"></span>
+  <select id="schemesel" aria-label="colour scheme" hidden>
+    {{- range slice "acme-night" "acme" "paper" "manuscript" "cyanotype" "ink" }}<option>{{ . }}</option>{{ end }}
+  </select>
   <button id="keystoggle" class="js-only" type="button">keys: on</button>
 </footer>
 </body>
