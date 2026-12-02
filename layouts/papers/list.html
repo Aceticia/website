@@ -19,7 +19,7 @@
 <ol>
 {{- $fmt := .fmt }}
 {{- range .pages }}
-  <li class="prow">
+  <li class="prow"{{ with .Params.bibtex }} data-bib="{{ . }}"{{ end }}>
     <span class="gutter"></span>
     <span class="dim">{{ .Date.Format $fmt }}</span>
     <div>

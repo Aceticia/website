@@ -5,10 +5,11 @@
   const root = document.documentElement;
   const status = $(".status");
   const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch { return null; } };
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let keysOn = store("keys") !== "off";
-  let mode = "NORMAL";
-  const setMode = (m) => { mode = m; $("#mode").textContent = m; };
+  let mode = "NORMAL", rec = "";
+  const setMode = (m) => { mode = m; $("#mode").textContent = m + (rec ? `  recording @${rec}` : ""); };
   const msg = (t = "", err = false) => { const m = $("#msg"); m.textContent = t; m.classList.toggle("err", err); };
 
   // ---- position: Top / NN% / Bot, and N/M on list pages -------------------
@@ -20,23 +21,162 @@
   addEventListener("resize", pos, { passive: true });
   pos();
 
-  // ---- list cursor ---------------------------------------------------------
-  const items = () => $$(".log li, .prow:not(.phead)");
-  let cur = -1;
+  // ---- trace: a braille waveform, still until a key evokes a response -------
+  const trace = $(".trace");
+  const cw = trace.scrollWidth / trace.textContent.length || 8; // width of one braille cell
+  const DOT = [[1, 2, 4, 64], [8, 16, 32, 128]]; // braille bits by column, top to bottom
+  let wave = null, phase = 0, evoked = [], raf = 0;
+  const base = () => 1.5 + 1.2 * Math.sin((phase += 0.15));
+  const cell = (v) => Math.max(0, Math.min(3, Math.round(v)));
+  const tick = (now) => {
+    evoked = evoked.filter((t0) => now - t0 < 600);
+    let v = base();
+    for (const t0 of evoked) { const t = now - t0; v -= 2.2 * Math.sin(t / 40) * Math.exp(-t / 160); }
+    wave.push(v);
+    wave.shift();
+    let s = "";
+    for (let i = 0; i < wave.length; i += 2) s += String.fromCharCode(0x2800 | DOT[0][cell(wave[i])] | DOT[1][cell(wave[i + 1])]);
+    trace.textContent = s;
+    raf = evoked.length ? requestAnimationFrame(tick) : 0; // stop once the response has decayed
+  };
+  // ponytail: one sample per frame, so the sweep is faster on 120 Hz screens
+  const poke = () => {
+    if (still) return;
+    const n = 2 * Math.max(8, Math.floor(trace.clientWidth / cw));
+    if (wave?.length !== n) wave = Array.from({ length: n }, base);
+    evoked.push(performance.now());
+    raf ||= requestAnimationFrame(tick);
+  };
+
+  // ---- list cursor, visual range, dd / u -----------------------------------
+  const items = () => $$(".log li:not(.gone), .prow:not(.phead):not(.gone)");
+  let cur = -1, vstart = -1;
   const setCur = (i) => {
     const it = items();
-    if (!it.length) return false;
+    if (!it.length) { cur = -1; $("#line").textContent = ""; return false; }
     cur = Math.max(0, Math.min(it.length - 1, i));
-    it.forEach((x, n) => x.classList.toggle("cursor", n === cur));
+    const [a, b] = [Math.min(vstart, cur), Math.max(vstart, cur)];
+    it.forEach((x, n) => { x.classList.toggle("cursor", n === cur); x.classList.toggle("vsel", vstart >= 0 && n >= a && n <= b); });
     it[cur].scrollIntoView({ block: "nearest" });
     $("#line").textContent = `${cur + 1}/${it.length}`;
     return true;
   };
+  const row = () => items()[cur];
   const move = (d) => setCur(cur < 0 ? 0 : cur + d) || scrollBy({ top: d * 60, behavior: "instant" });
-  const open = () => { const a = items()[cur]?.querySelector("a"); if (a) a.click(); };
+  const open = () => row()?.querySelector("a")?.click();
   const top = () => { if (items().length) setCur(0); scrollTo({ top: 0, behavior: "instant" }); pos(); };
   const bottom = () => { if (items().length) setCur(Infinity); scrollTo({ top: root.scrollHeight, behavior: "instant" }); pos(); };
   const rel = (r) => { const a = $(`a[rel=${r}]`); a ? a.click() : msg(r === "prev" ? "no older post" : "no newer post"); };
+
+  const visual = () => {
+    if (vstart >= 0) return endVisual();
+    if (!setCur(Math.max(cur, 0))) return msg("nothing to select");
+    vstart = cur;
+    setMode("VISUAL");
+    setCur(cur);
+  };
+  const endVisual = () => { if (vstart < 0) return; vstart = -1; setMode("NORMAL"); setCur(cur); };
+  const yank = async () => {
+    const [a, b] = vstart >= 0 ? [Math.min(vstart, cur), Math.max(vstart, cur)] : [cur, cur];
+    const bibs = cur < 0 ? [] : items().slice(a, b + 1).map((r) => r.dataset.bib).filter(Boolean);
+    endVisual();
+    if (!bibs.length) return msg("nothing to yank here", true);
+    try {
+      await navigator.clipboard.writeText(bibs.join("\n\n"));
+      msg(bibs.length > 1 ? `${bibs.length} entries yanked` : "bibtex yanked");
+    } catch { msg("E353: clipboard unavailable", true); }
+  };
+  const undo = [];
+  const del = () => {
+    const r = row();
+    if (!r) return msg("nothing to delete");
+    r.classList.add("gone"); // purely cosmetic; a reload brings it back
+    undo.push(r);
+    setTimeout(() => (r.hidden = r.classList.contains("gone")), still ? 0 : 250);
+    setCur(cur);
+    msg("1 line deleted");
+  };
+  const undel = () => {
+    const r = undo.pop();
+    if (!r) return msg("Already at oldest change");
+    r.classList.remove("gone");
+    r.hidden = false;
+    setCur(items().indexOf(r));
+    msg("1 line restored");
+  };
+
+  // ---- abstracts: a toggles in place, K floats ------------------------------
+  let float = null;
+  const closeFloat = () => { float?.remove(); float = null; };
+  const toggleAbstract = () => { const d = row()?.querySelector("details"); d ? (d.open = !d.open) : msg("no abstract here"); };
+  const peek = () => {
+    const src = row()?.querySelector("details > div");
+    if (!src) return msg("no abstract here");
+    closeFloat();
+    float = document.createElement("div");
+    float.className = "float";
+    float.innerHTML = src.innerHTML;
+    document.body.append(float);
+    const r = row().querySelector("a").getBoundingClientRect(), h = float.offsetHeight;
+    float.style.left = r.left + "px";
+    float.style.top = (r.bottom + h + 48 < innerHeight ? r.bottom + 4 : Math.max(4, r.top - h - 4)) + "px";
+    addEventListener("scroll", closeFloat, { once: true });
+  };
+
+  // ---- / search, n N, * ------------------------------------------------------
+  let hits = [], hi = -1, pat = "", mx = 0, my = 0;
+  const HL = window.Highlight && CSS.highlights;
+  const find = (q) => {
+    hits = [];
+    const low = q.toLowerCase(), w = document.createTreeWalker($("main"), NodeFilter.SHOW_TEXT);
+    if (!low) return;
+    for (let n; (n = w.nextNode()); ) {
+      const t = n.data.toLowerCase();
+      for (let i = t.indexOf(low); i >= 0; i = t.indexOf(low, i + low.length)) {
+        const r = document.createRange();
+        r.setStart(n, i);
+        r.setEnd(n, i + low.length);
+        if (r.getClientRects().length) hits.push(r); // skip text inside closed abstracts
+      }
+    }
+  };
+  const paint = () => {
+    if (!HL) return;
+    CSS.highlights.set("search", new Highlight(...hits));
+    CSS.highlights.set("search-cur", new Highlight(...(hits[hi] ? [hits[hi]] : [])));
+  };
+  const clearSearch = () => { hits = []; hi = -1; paint(); };
+  const show = () => {
+    paint();
+    if (!hits.length) return msg(`E486: Pattern not found: ${pat}`, true);
+    const r = hits[hi].getBoundingClientRect();
+    if (r.top < 40 || r.bottom > innerHeight - 60) scrollBy({ top: r.top - innerHeight / 3, behavior: "instant" });
+    msg(`/${pat}  [${hi + 1}/${hits.length}]`);
+  };
+  const firstInView = () => Math.max(0, hits.findIndex((r) => r.getBoundingClientRect().top >= 0));
+  const search = (q) => { pat = q; find(q); hi = firstInView(); show(); };
+  const jump = (d) => {
+    if (!pat) return msg("E35: No previous regular expression", true);
+    if (!hits.length) return search(pat);
+    const n = hits.length;
+    hi = (hi + d + n) % n;
+    show();
+    if (n > 1 && hi === (d > 0 ? 0 : n - 1)) msg(`search hit ${d > 0 ? "BOTTOM, continuing at TOP" : "TOP, continuing at BOTTOM"}`, true);
+  };
+  addEventListener("mousemove", (e) => { mx = e.clientX; my = e.clientY; }, { passive: true });
+  const word = () => {
+    const sel = getSelection().toString().trim();
+    if (sel) return sel;
+    const at = document.caretPositionFromPoint?.(mx, my) ?? document.caretRangeFromPoint?.(mx, my);
+    const node = at?.offsetNode ?? at?.startContainer, off = at?.offset ?? at?.startOffset;
+    if (node?.nodeType !== Node.TEXT_NODE) return "";
+    const t = node.data, w = /[\p{L}\p{N}_-]/u;
+    let a = off, b = off;
+    while (a > 0 && w.test(t[a - 1])) a--;
+    while (b < t.length && w.test(t[b])) b++;
+    return t.slice(a, b);
+  };
+  const star = () => { const w = word(); w ? search(w) : msg("E348: No string under cursor (point at a word or select it)", true); };
 
   // ---- f / F: link hints ---------------------------------------------------
   const HOME = "asdfjkl;";
@@ -85,6 +225,9 @@
   const HELP = [
     ["j k", "next / previous item (scroll on posts)"], ["Enter", "open highlighted item"], ["h l", "back / forward"],
     ["gg G", "top / bottom"], ["[[ ]]", "older / newer post"], ["f F", "link hints (F: new tab)"],
+    ["/ n N", "search, next, previous"], ["*", "search the word under the mouse or the selection"],
+    ["a K", "abstract: toggle in place / float"], ["y", "copy BibTeX of the highlighted paper"], ["v … y", "select papers, copy all their BibTeX"],
+    ["dd u", "delete a row (cosmetic) / undo"], ["q<x>", "record a macro (it records nothing)"],
     [":", "command line: papers blog cv log e help q"], [":colorscheme", "acme paper manuscript cyanotype ink acme-night"],
     [":set", "bg=dark bg=light keys nokeys"], ["?", "this help"],
   ];
@@ -93,7 +236,7 @@
     if (!d) {
       d = document.createElement("dialog");
       d.id = "help";
-      d.innerHTML = `<h2>KEYS</h2><dl class="keys">${HELP.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+      d.innerHTML = `<h2>KEYS</h2><dl class="keys">${HELP.map(([k, v]) => `<dt>${k.replace("<", "&lt;").replace(">", "&gt;")}</dt><dd>${v}</dd>`).join("")}</dl>
         <p class="dim small">Esc or ? closes · <b>:set nokeys</b> or the status-line button turns keys off</p>`;
       d.addEventListener("click", (e) => e.target === d && d.close());
       document.body.append(d);
@@ -161,6 +304,7 @@
     return [];
   };
 
+  // one input serves both ":" commands and "/" search
   const line = document.createElement("label");
   line.id = "cmdline";
   line.hidden = true;
@@ -170,8 +314,15 @@
   wild.id = "wild";
   wild.hidden = true;
   status.append(line, wild);
-  let comp = null;
-  const cmdline = () => { setMode("COMMAND"); line.hidden = false; cmd.value = ""; cmd.focus(); loadIndex(); };
+  let comp = null, prompt = ":";
+  const cmdline = (p = ":") => {
+    prompt = line.firstChild.data = p;
+    setMode(p === "/" ? "SEARCH" : "COMMAND");
+    line.hidden = false;
+    cmd.value = "";
+    cmd.focus();
+    if (p === ":") loadIndex();
+  };
   const closeCmd = () => { if (line.hidden) return; line.hidden = wild.hidden = true; comp = null; setMode("NORMAL"); cmd.blur(); };
   const complete = async (dir) => {
     if (!comp) { const list = await candidates(cmd.value); if (!list.length) return; comp = { list, i: -1 }; }
@@ -186,11 +337,24 @@
     }));
   };
   cmd.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" || (e.key === "Backspace" && !cmd.value)) { e.preventDefault(); closeCmd(); }
-    else if (e.key === "Enter") { e.preventDefault(); const v = cmd.value.trim(); closeCmd(); run(v); }
-    else if (e.key === "Tab") { e.preventDefault(); complete(e.shiftKey ? -1 : 1); }
+    if (keysOn) poke();
+    if (e.key === "Escape" || (e.key === "Backspace" && !cmd.value)) {
+      e.preventDefault();
+      if (prompt === "/") clearSearch();
+      closeCmd();
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const v = cmd.value.trim();
+      closeCmd();
+      if (prompt === ":") run(v);
+      else v ? search(v) : jump(1);
+    } else if (e.key === "Tab" && prompt === ":") { e.preventDefault(); complete(e.shiftKey ? -1 : 1); }
   });
-  cmd.addEventListener("input", () => { comp = null; wild.hidden = true; });
+  cmd.addEventListener("input", () => {
+    comp = null;
+    wild.hidden = true;
+    if (prompt === "/") { pat = cmd.value; find(pat); hi = firstInView(); paint(); }
+  });
   cmd.addEventListener("blur", closeCmd);
 
   // ---- keys on/off (WCAG 2.1.4) --------------------------------------------
@@ -209,8 +373,11 @@
   const MAP = {
     j: () => move(1), k: () => move(-1), h: () => history.back(), l: () => history.forward(),
     gg: top, G: bottom, "[[": () => rel("prev"), "]]": () => rel("next"),
-    f: () => hints(false), F: () => hints(true), ":": cmdline, "?": help, Enter: open,
+    f: () => hints(false), F: () => hints(true), ":": () => cmdline(":"), "/": () => cmdline("/"), "?": help, Enter: open,
+    n: () => jump(1), N: () => jump(-1), "*": star, a: toggleAbstract, K: peek, y: yank, v: visual, dd: del, u: undel,
+    Escape: () => { endVisual(); clearSearch(); },
   };
+  const isPrefix = (s) => s === "q" || Object.keys(MAP).some((k) => k.length > s.length && k.startsWith(s));
   let pending = "", timer;
   const showcmd = (s) => { pending = s; $("#showcmd").textContent = s; };
   addEventListener("keydown", (e) => {
@@ -218,15 +385,22 @@
     const t = e.target;
     if (t.isContentEditable || t.matches?.("input:not([type=checkbox]), textarea, select")) return;
     if (hint) return hintKey(e);
-    if (!keysOn) return;
+    if (!keysOn || e.key === "Shift") return;
     const help_ = $("#help");
     if (help_?.open) { if (e.key === "?") { e.preventDefault(); help_.close(); } return; }
     if (e.key === "Enter" && (cur < 0 || document.activeElement !== document.body)) return; // native Enter on focused links
+    poke();
     msg();
+    closeFloat();
     clearTimeout(timer);
     const seq = pending + e.key;
-    if (MAP[seq]) { e.preventDefault(); showcmd(""); MAP[seq](); }
-    else if (Object.keys(MAP).some((k) => k.length > seq.length && k.startsWith(seq))) {
+    if (pending === "q") { // q<register> starts a (cosmetic) recording
+      e.preventDefault();
+      showcmd("");
+      if (/^[a-z0-9]$/i.test(e.key)) { rec = e.key; setMode(mode); }
+    } else if (e.key === "q" && rec && !pending) { e.preventDefault(); rec = ""; setMode(mode); }
+    else if (MAP[seq]) { e.preventDefault(); showcmd(""); MAP[seq](); }
+    else if (isPrefix(seq)) {
       e.preventDefault();
       showcmd(seq);
       timer = setTimeout(() => showcmd(""), 1000);

@@ -146,6 +146,8 @@ main:has(.papers) { max-width: 1040px; }
 .prow .first { font-weight: 500; }
 .prow b { color: var(--fg); }
 .prow.cursor { background: var(--hl); }
+.prow.vsel, .log li.vsel { background: var(--hl); box-shadow: inset 2px 0 var(--accent); }
+.gone { text-decoration: line-through; opacity: 0.5; }
 .prow.cursor .gutter::before { content: ">"; }
 .abstract summary { font-size: 13px; cursor: pointer; width: fit-content; }
 .abstract > div { margin: 8px 0 4px; padding: 8px 12px; border-left: 2px solid var(--border); background: var(--bar); font-size: 14px; }
@@ -210,3 +212,8 @@ html:not(.keys-on) .keys-only, html:not(.js) .js-only { display: none; }
   main { padding: 24px 12px 40px; }
 }
 #help .keys { grid-template-columns: 13ch minmax(0, 1fr); }
+
+::highlight(search) { background-color: var(--hl); color: var(--fg); }
+::highlight(search-cur) { background-color: var(--accent); color: var(--bg); }
+.float { position: fixed; z-index: 5; max-width: min(60ch, calc(100vw - 16px)); max-height: 50vh; overflow: auto; padding: 8px 12px; background: var(--bar); border: 1px solid var(--border); font-size: 14px; }
+.float p { margin: 0; }
