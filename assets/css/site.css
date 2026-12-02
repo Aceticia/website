@@ -17,6 +17,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding: 2rem 0 3rem; } /* keep the cursor row clear of the fixed status line */
 
 body {
   margin: 0;
@@ -73,10 +75,25 @@ pre {
   gap: 4px 24px;
   font-size: 13px;
   white-space: nowrap;
-  overflow: hidden;
 }
+.status > * { flex-shrink: 0; }
+.status > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.status .path { flex-shrink: 1; }
+.status > span:empty { display: none; }
 .status b { font-weight: 600; }
-.status .trace { flex: 1; min-width: 0; overflow: hidden; color: var(--trace); }
+.status button { font: inherit; color: var(--link); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+#msg.err { color: var(--accent); }
+#cmdline { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 24px; background: var(--bar); }
+#cmdline input { flex: 1; font: inherit; color: var(--fg); background: none; border: 0; outline: 0; padding: 0 0 0 1px; }
+#wild { position: absolute; left: 0; right: 0; bottom: 100%; padding: 4px 24px; background: var(--bar); border-top: 1px solid var(--border); display: flex; gap: 2ch; overflow: hidden; }
+#wild b { background: var(--hl); }
+.hints { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+.hints span { position: absolute; transform: translate(-2px, -60%); padding: 0 3px; font: 600 12px/1.4 var(--mono); background: var(--hint-bg); color: var(--hint-fg); }
+.hints i { font-style: normal; opacity: 0.5; }
+#help { max-width: 60ch; background: var(--bg); color: var(--fg); border: 1px solid var(--border); padding: 16px 24px; font: inherit; }
+#help::backdrop { background: rgb(0 0 0 / 0.25); }
+#help h2 { font-size: 15px; margin: 0 0 8px; }
+.status .trace { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: clip; color: var(--trace); }
 
 .dim { color: var(--dim); }
 .accent { color: var(--accent); }
@@ -98,6 +115,7 @@ pre {
 .man .log + p { margin-top: -16px; }
 
 .log { list-style: none; padding: 0; }
+.log li.cursor { background: var(--hl); }
 .log li { display: grid; grid-template-columns: 8ch 6ch minmax(0, 1fr); column-gap: 2ch; padding: 1px 0; }
 .keys { display: grid; grid-template-columns: 10ch minmax(0, 1fr); row-gap: 2px; }
 .keys dt { font-weight: 600; }
@@ -110,7 +128,8 @@ main:has(.papers) { max-width: 1040px; }
 .papers h2 { font-size: 13px; font-weight: 600; color: var(--dim); margin: 20px 0 4px; }
 .papers ol { list-style: none; margin: 0; padding: 0; }
 .prow { display: grid; grid-template-columns: 2ch 8ch minmax(0, 1fr) 16ch 13ch; column-gap: 2ch; padding: 6px 8px; margin: 0 -8px; }
-.prow.phead { border-bottom: 1px solid var(--border); font-size: 13px; padding-bottom: 4px; }
+.prow.phead { border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+.prow.phead span { font-size: 13px; } /* columns are in ch, so the row itself keeps the body size */
 .prow .first { font-weight: 500; }
 .prow b { color: var(--fg); }
 .prow.cursor { background: var(--hl); }
@@ -166,8 +185,9 @@ figcaption { border-top: 1px solid var(--border); padding: 6px 12px; font: 13px/
   .sn-toggle:checked + .sidenote { display: block; margin: 8px 0; padding-left: 12px; border-left: 2px solid var(--border); }
 }
 
-/* keyboard affordances mean nothing on touch-only devices */
-@media (hover: none) and (pointer: coarse) { .keys-only { display: none; } }
+/* keyboard affordances: only when JS runs and keys are on, never on touch-only devices */
+html:not(.keys-on) .keys-only, html:not(.js) .js-only { display: none; }
+@media (hover: none) and (pointer: coarse) { .keys-only, .js-only { display: none; } }
 
 @media (max-width: 600px) {
   .man p, .man .log, .man .keys { margin-left: 0; }

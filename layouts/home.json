@@ -1,0 +1,6 @@
+{{- /* :e completion index for keys.js */ -}}
+{{- $out := slice }}
+{{- range where site.RegularPages "Section" "in" (slice "papers" "blogs") }}
+{{- $out = $out | append (dict "t" .Title "p" .RelPermalink "d" (.Date.Format "2006-01") "k" (cond (eq .Section "papers") "paper" "post")) }}
+{{- end }}
+{{- $out | jsonify -}}

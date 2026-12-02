@@ -17,6 +17,9 @@
 {{- $css := resources.Get "css/site.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 {{- template "_internal/opengraph.html" . }}
+<script>{const r=document.documentElement;r.classList.add("js");let k;try{k=localStorage.getItem("keys")}catch(e){}k!=="off"&&r.classList.add("keys-on")}</script>
+{{- $js := resources.Get "js/keys.js" | minify | fingerprint }}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
 {{- if .Params.math }}{{ partial "math.html" . }}{{ end }}
 </head>
 <body>
@@ -31,9 +34,15 @@
 {{- block "main" . }}{{ end }}
 </main>
 <footer class="status" aria-label="status line">
-  <b>NORMAL</b>
-  <span>~{{ if .IsHome }}/index{{ else }}{{ .RelPermalink }}{{ end }}</span>
+  <b id="mode">NORMAL</b>
+  <span class="path">~{{ if .IsHome }}/index{{ else }}{{ .RelPermalink }}{{ end }}</span>
   <span class="trace" aria-hidden="true">⣀⣠⡤⠤⠴⠶⠒⠚⠉⠙⠒⠦⣄⣀⣀⡠⠔⠊⠉⠑⠢⣄⣀⣀⣀⣠⠤⠖⠋⠉⠉⠙⠲⢤⣀</span>
+  <span id="showcmd" class="keys-only"></span>
+  <span id="msg" role="status"></span>
+  <span class="keys-only">? help</span>
+  <span id="line"></span>
+  <span id="pos"></span>
+  <button id="keystoggle" class="js-only" type="button">keys: on</button>
 </footer>
 </body>
 </html>
