@@ -1,0 +1,9 @@
+{{- $p := . }}
+{{- range $k := slice "paper" "pdf" "code" "data" "weights" "website" "blog" }}
+  {{- with index ($p.Params.links | default dict) $k }}
+<a href="{{ if strings.Contains . "://" }}{{ . }}{{ else }}{{ $p.RelPermalink }}{{ . }}{{ end }}">{{ $k }}</a>
+  {{- end }}
+{{- end }}
+{{- with $p.Params.bibtex }}
+<a href="{{ $p.RelPermalink }}#bibtex">bib</a>
+{{- end }}

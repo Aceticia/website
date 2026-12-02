@@ -1,0 +1,23 @@
+{{- /* (dict "authors" slice "short" bool): initials, owner bolded; short elides long lists */ -}}
+{{- $owner := slice "Xujin Chris Liu" "Xujin Liu" }}
+{{- $all := .authors }}
+{{- $n := len $all }}
+{{- $out := slice }}
+{{- range $i, $a := $all }}
+  {{- $keep := or (not $.short) (le $n 7) (lt $i 3) (ge $i (sub $n 2)) (in $owner $a) }}
+  {{- if $keep }}
+    {{- $parts := split $a " " }}
+    {{- $name := $a }}
+    {{- if and $.short (gt (len $parts) 1) }}
+      {{- $name = "" }}
+      {{- range first (sub (len $parts) 1) $parts }}{{ $name = printf "%s%s. " $name (substr . 0 1) }}{{ end }}
+      {{- $name = printf "%s%s" $name (index (last 1 $parts) 0) }}
+    {{- end }}
+    {{- if eq $a "..." }}{{ $name = "…" }}{{ end }}
+    {{- if in $owner $a }}{{ $name = printf "<b>%s</b>" $name }}{{ end }}
+    {{- $out = $out | append $name }}
+  {{- else if ne (index (last 1 $out) 0) "…" }}
+    {{- $out = $out | append "…" }}
+  {{- end }}
+{{- end }}
+{{- delimit $out ", " | safeHTML -}}
