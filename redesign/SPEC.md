@@ -152,8 +152,8 @@ Visual / performance
   resized versions via Hugo image processing (the dithered PNG for the page, a ~400px WebP for hover).
 - Blog images are up to ~1.2 MB JPGs. Add `layouts/_default/_markup/render-image.html` that resizes page
   resources and emits `srcset` (e.g. 680w/1360w WebP, original as fallback), `width`/`height`, `loading="lazy"`.
-- Paper thumbnails (200–670 KB PNGs) are no longer shown on list pages; keep the files for detail pages
-  but render them through the same resize path, or drop them from detail pages too — ask Chris.
+- Paper thumbnails (200–670 KB PNGs) are no longer shown on list pages. **Decided: keep them on each
+  paper's detail page**, rendered through the same resize path (WebP, srcset, lazy).
 - KaTeX loads from jsDelivr on every page because `params.math: true` is global. Load it only on pages
   with `math: true` in front matter, and self-host it (no third-party CDNs, per the checks below).
 
@@ -171,11 +171,11 @@ Authoring
   `paper.md` and `post.md` archetypes matching the new front matter, so `hugo new papers/<slug>/index.md`
   produces a correct stub.
 - `static/cv.pdf` is a hand-copied build of `cv_variations/resume/cv.tex`. Add a small script (or a CI
-  step with latexmk) that builds both variants and copies the resume to `static/cv.pdf`, so the
-  published CV can't go stale. Ask Chris whether the all-publications variant should be linked too.
-- Root `main.py` ("Hello from website!") and `pyproject.toml`/`uv.lock` (torch, torch-geometric, sklearn…)
-  look like leftovers from another project. **Ask Chris before deleting.** If the dither script needs
-  Python, replace them with a minimal `tools/` setup depending only on Pillow.
+  step with latexmk) that builds the resume and copies it to `static/cv.pdf`, so the published CV can't
+  go stale. **Decided: link only the resume.** Leave `cv_variations/all_publications` in the repo, unlinked.
+- Stray root `main.py`, `pyproject.toml`, `uv.lock` were leftovers from another project and have been
+  **deleted on this branch**. The dither script gets its own minimal setup under `tools/` (Pillow only,
+  e.g. a PEP 723 inline-dependency script run with `uv run tools/dither.py`).
 - Replace `README.md` (still the hugo-website template's) with a short one: how to run locally, add a
   paper, add a post, rebuild the CV.
 - Footer: drop the "hugo, papermod & hugo-website" credit line with the theme.
