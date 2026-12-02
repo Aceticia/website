@@ -1,0 +1,39 @@
+{{- define "main" }}
+{{- $years := .Pages.GroupByDate "2006" }}
+{{- /* the two newest years get their own heading; everything older is one block with full dates */ -}}
+{{- $groups := slice }}
+{{- range first 2 $years }}{{ $groups = $groups | append (dict "label" .Key "pages" .Pages "fmt" "01") }}{{ end }}
+{{- with after 2 $years }}
+  {{- $old := slice }}{{ range . }}{{ $old = $old | append .Pages }}{{ end }}
+  {{- $groups = $groups | append (dict "label" (printf "%s – %s" (index . 0).Key (index (last 1 .) 0).Key) "pages" $old "fmt" "2006-01") }}
+{{- end }}
+<div class="papers">
+<div class="sechead">
+  <h1>PAPERS <span class="dim">— {{ len .Pages }} entries · ● first author</span></h1>
+  <span class="dim keys-only">j/k move · enter open · a abstract · y copy bibtex</span>
+</div>
+<div class="prow phead dim" aria-hidden="true"><span></span><span>date</span><span>title / authors</span><span>topic</span><span>links</span></div>
+{{- range $groups }}
+<h2>{{ .label }}</h2>
+<ol>
+{{- $fmt := .fmt }}
+{{- range .pages }}
+  {{- $first := in site.Params.ownerNames (index .Params.author 0) }}
+  <li class="prow"{{ with .Params.bibtex }} data-bib="{{ . }}"{{ end }}>
+    <span class="gutter"></span>
+    <span class="dim">{{ .Date.Format $fmt }}</span>
+    <div>
+      <a href="{{ .RelPermalink }}"{{ if $first }} class="first"{{ end }}>{{ if $first }}<span aria-hidden="true">● </span>{{ end }}{{ .Title }}</a>
+      <div class="dim small">{{ partial "authors.html" (dict "authors" .Params.author "short" true) }}{{ with .Params.venue }} · <i>{{ . }}</i>{{ end }}</div>
+      {{- with .Params.abstract }}
+      <details class="abstract"><summary class="dim">abstract</summary><div>{{ $.Page.RenderString (dict "display" "block") . }}</div></details>
+      {{- end }}
+    </div>
+    <span class="dim small">{{ delimit .Params.topics " · " }}</span>
+    <span class="small links">{{ partial "paperlinks.html" . }}</span>
+  </li>
+{{- end }}
+</ol>
+{{- end }}
+</div>
+{{- end }}

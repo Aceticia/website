@@ -1,0 +1,52 @@
+{{- define "main" }}
+{{- $log := where site.RegularPages "Section" "in" (slice "papers" "blogs") }}
+{{- $shown := 7 }}
+<div class="man">
+<h1 class="sr-only">Xujin Chris Liu</h1>
+<div class="runhead"><span>CHRIS(1)</span><span>Researcher's Manual</span><span>CHRIS(1)</span></div>
+
+<div class="man-top">
+  <div>
+    <h2>NAME</h2>
+    <p>Xujin Chris Liu — PhD student at NYU; builds foundation models for brain data</p>
+    <h2>SYNOPSIS</h2>
+    <p class="synopsis"><b>chris</b> <span>[<b>--fmri</b>]</span> <span>[<b>--eeg</b>]</span> <span>[<b>--ieeg</b>]</span> <span>[<b>--self-supervised</b>]</span> <span><i>question</i> ...</span></p>
+    <h2>DESCRIPTION</h2>
+    <p class="measure">{{ site.Params.bio }}</p>
+  </div>
+  <figure class="photo">
+    <div class="frame">
+      {{- with resources.Get "picture.png" }}{{ with .Fill "352x440 Center webp" }}
+      <img src="{{ .RelPermalink }}" width="176" height="220" alt="">
+      {{- end }}{{ end }}
+      {{- with resources.Get "picture-dither.png" }}
+      <div class="dither" role="img" aria-label="Photo of Chris Liu" style="--mask: url({{ .RelPermalink }})"></div>
+      {{- end }}
+    </div>
+    <figcaption>fig. 0 · chris.jpg <span class="dim keys-only">· p</span></figcaption>
+  </figure>
+</div>
+
+<div class="sechead"><h2>LOG</h2><span class="dim">papers + posts, newest first</span></div>
+{{ partial "log.html" (dict "pages" (first $shown $log)) }}
+{{- $older := sub (len $log) $shown }}
+{{- if gt $older 0 }}
+<p class="dim small">{{ $older }} older entries — <a href="{{ "archive/" | relURL }}">the full log</a> or <a href="{{ "papers/" | relURL }}">papers</a><span class="keys-only"> (or <b>:log</b>)</span></p>
+{{- end }}
+
+<div class="keys-only">
+<h2>KEYS</h2>
+<dl class="keys">
+  <dt>f</dt><dd>label every link; type the label to follow it</dd>
+  <dt>j k</dt><dd>move through the log</dd>
+  <dt>h l</dt><dd>back / forward</dd>
+  <dt>:</dt><dd>command line — :papers, :blog, :cv, :e &lt;post&gt;</dd>
+</dl>
+</div>
+
+<h2>SEE ALSO</h2>
+<p><a href="{{ "papers/" | relURL }}">papers(7)</a>, <a href="{{ "blogs/" | relURL }}">blog(7)</a>, <a href="{{ "cv.pdf" | relURL }}">cv.pdf</a>, <a href="https://scholar.google.com/citations?user=ZY-JsPoAAAAJ">scholar(1)</a>, <a href="https://github.com/aceticia">github(1)</a>, <a href="https://www.linkedin.com/in/xujin-chris-liu-6a050616b/">linkedin(1)</a></p>
+
+<div class="runhead"><span>chris.earth</span><span>{{ now.Format "2006-01-02" }}</span><span>CHRIS(1)</span></div>
+</div>
+{{- end }}

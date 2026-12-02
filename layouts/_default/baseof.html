@@ -1,28 +1,55 @@
-{{- if lt hugo.Version "0.147.2" }}
-{{- errorf "=> hugo v0.147.2 or greater is required for hugo-PaperMod to build " }}
-{{- end -}}
-
+{{- $path := cond .IsHome "/index" .RelPermalink -}}
 <!DOCTYPE html>
-<html lang="{{ site.Language }}" dir="{{ .Language.LanguageDirection | default "auto" }}">
-
+<html lang="{{ site.Language }}">
 <head>
-    {{- partial "head.html" . }}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
+<meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ with .Summary }}{{ . | plainify | truncate 160 }}{{ else }}{{ site.Params.description }}{{ end }}{{ end }}">
+<meta name="author" content="{{ site.Params.author }}">
+<link rel="canonical" href="{{ .Permalink }}">
+<link rel="icon" href="{{ "favicon.ico" | absURL }}">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ "favicon-32x32.png" | absURL }}">
+<link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | absURL }}">
+<link rel="preload" href="{{ "fonts/plex-mono-latin-400-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+{{- range .AlternativeOutputFormats }}
+<link rel="{{ .Rel }}" type="{{ .MediaType.Type }}" href="{{ .Permalink }}">
+{{- end }}
+{{- $css := resources.Get "css/site.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+{{- template "_internal/opengraph.html" . }}
+<script>{const r=document.documentElement;r.classList.add("js");let k,c;try{k=localStorage.getItem("keys");c=localStorage.getItem("scheme")}catch(e){}k!=="off"&&r.classList.add("keys-on");c&&(r.dataset.scheme=c)}</script>
+{{- $js := resources.Get "js/keys.js" | minify | fingerprint }}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+{{- if .Params.math }}{{ partial "math.html" . }}{{ end }}
 </head>
-
-<body class="
-{{- if (or (ne .Kind `page` ) (eq .Layout `archives`) (eq .Layout `search`)) -}}
-{{- print "list" -}}
-{{- end -}}
-{{- if eq site.Params.defaultTheme `dark` -}}
-{{- print " dark" }}
-{{- end -}}
-" id="top">
-    {{- if not .IsHome  }}
-    {{- partialCached "header.html" . .Page -}}
-    {{- end }}
-    <main class="main">
-        {{- block "main" . }}{{ end }}
-    </main>
-    {{ partialCached "footer.html" . .Layout .Kind (.Param "hideFooter") (.Param "ShowCodeCopyButtons") -}}
+<body>
+<nav class="tagbar">
+  <b>~/chris.earth{{ $path }}</b>
+  {{- range site.Menus.main }}
+  {{- $u := .URL | relURL }}
+  <a href="{{ $u }}"{{ if eq $u $.RelPermalink }} aria-current="page"{{ else if and (ne $u "/") (hasPrefix $.RelPermalink $u) }} aria-current="true"{{ end }}>{{ .Name }}</a>
+  {{- end }}
+  {{- block "tagbar" . }}{{ end }}
+</nav>
+<main>
+{{- block "main" . }}{{ end }}
+</main>
+{{- /* status line: shown only with JS. Keyboard parts hide on touch and when keys are off.
+       The picker's options are the one list of colour schemes (keys.js reads them; site.css defines them). */}}
+<footer class="status" aria-label="status line">
+  <b id="mode" class="keys-only">NORMAL</b>
+  <span class="path">~{{ $path }}</span>
+  <span class="trace keys-only" aria-hidden="true">⣀⣠⡤⠤⠴⠶⠒⠚⠉⠙⠒⠦⣄⣀⣀⡠⠔⠊⠉⠑⠢⣄⣀⣀⣀⣠⠤⠖⠋⠉⠉⠙⠲⢤⣀</span>
+  <span id="showcmd" class="keys-only"></span>
+  <span id="msg" role="status"></span>
+  <button id="helpbtn" class="keys-only" type="button">? help</button>
+  <span id="line" class="keys-only"></span>
+  <span id="pos" class="keys-only"></span>
+  <label id="schemepick" hidden><span>theme </span><select autocomplete="off" aria-label="colour theme">
+    {{- range slice "acme-night" "acme" "paper" "manuscript" "cyanotype" "ink" }}<option>{{ . }}</option>{{ end }}
+  </select></label>
+  <button id="keystoggle" class="js-only" type="button">vim keys: on</button>
+</footer>
 </body>
 </html>

@@ -1,0 +1,218 @@
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-style: normal; font-display: swap; src: url(/fonts/plex-mono-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-style: italic; font-display: swap; src: url(/fonts/plex-mono-latin-400-italic.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-style: normal; font-display: swap; src: url(/fonts/plex-mono-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 600; font-style: normal; font-display: swap; src: url(/fonts/plex-mono-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-weight: 200 900; font-style: normal; font-display: swap; src: url(/fonts/source-serif-4-normal.woff2) format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-weight: 200 900; font-style: italic; font-display: swap; src: url(/fonts/source-serif-4-italic.woff2) format("woff2"); }
+
+/* colour schemes (all text pairs >= 4.5:1). acme-night by default; an explicit :colorscheme
+   choice (data-scheme, set by keys.js / the status-line picker) overrides it. Dark schemes swap
+   --photo-ink/--photo-paper so the dithered photo stays a positive image. */
+:root { color-scheme: dark; --photo-ink: var(--bg); --photo-paper: var(--fg);
+  --bg: #17170F; --bar: #14211F; --border: #3A3A52; --fg: #EDEDD8; --dim: #A8A88E; --link: #A8B8F5; --accent: #E0C36A; --hl: #33331C; --hint-bg: #EEEE9E; --hint-fg: #17170F; --trace: #8888CC; }
+:root[data-scheme="acme"] { color-scheme: light;
+  --bg: #FFFFEA; --bar: #EAFFFF; --border: #8888CC; --fg: #111111; --dim: #5A5A4A; --link: #0B3D91; --accent: #7A5C00; --hl: #EEEE9E; --hint-bg: #111111; --hint-fg: #FFFFEA; --trace: #4A4A9A; --photo-ink: var(--fg); --photo-paper: var(--bg); }
+:root[data-scheme="paper"] { color-scheme: light;
+  --bg: #F8F8F6; --bar: #ECECE8; --border: #C4C4BC; --fg: #1A1A1A; --dim: #5E5E58; --link: #1F4FB5; --accent: #8A3B12; --hl: #FFF1A8; --hint-bg: #1F4FB5; --hint-fg: #FFFFFF; --trace: #8A8A80; --photo-ink: var(--fg); --photo-paper: var(--bg); }
+:root[data-scheme="manuscript"] { color-scheme: light;
+  --bg: #FBF3DB; --bar: #EFE2BE; --border: #BDAE93; --fg: #3C3836; --dim: #66605A; --link: #075E73; --accent: #9D3A08; --hl: #F2DFA6; --hint-bg: #9D3A08; --hint-fg: #FBF3DB; --trace: #79740E; --photo-ink: var(--fg); --photo-paper: var(--bg); }
+:root[data-scheme="cyanotype"] { color-scheme: light;
+  --bg: #F1F5F9; --bar: #DCE6F0; --border: #9DB2C8; --fg: #0F1E2E; --dim: #4A5B6C; --link: #0B5CAD; --accent: #A4410E; --hl: #D7E7FA; --hint-bg: #0F1E2E; --hint-fg: #F1F5F9; --trace: #5A7FA6; --photo-ink: var(--fg); --photo-paper: var(--bg); }
+:root[data-scheme="ink"] { color-scheme: dark; --photo-ink: var(--bg); --photo-paper: var(--fg);
+  --bg: #1C1B18; --bar: #26251F; --border: #3F3D33; --fg: #E8E3D3; --dim: #A39E8C; --link: #93B8E6; --accent: #D9A75E; --hl: #35332A; --hint-bg: #D9A75E; --hint-fg: #1C1B18; --trace: #8E8A6E; }
+:root[data-scheme="acme-night"] { color-scheme: dark; --photo-ink: var(--bg); --photo-paper: var(--fg);
+  --bg: #17170F; --bar: #14211F; --border: #3A3A52; --fg: #EDEDD8; --dim: #A8A88E; --link: #A8B8F5; --accent: #E0C36A; --hl: #33331C; --hint-bg: #EEEE9E; --hint-fg: #17170F; --trace: #8888CC; }
+
+/* ---- base ---------------------------------------------------------------- */
+:root {
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --serif: "Source Serif 4", Georgia, serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding: 4.5rem 0 3rem; } /* keep jump targets clear of the sticky tag bar and the fixed status line */
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.6 var(--mono);
+}
+html.js body { padding-bottom: 2.5rem; } /* room for the fixed status line */
+main { flex: 1; width: 100%; max-width: 880px; margin: 0 auto; padding: 32px 24px 48px; }
+a { color: var(--link); text-underline-offset: 2px; }
+a:hover, a:focus-visible { color: var(--fg); background: var(--hl); }
+img { max-width: 100%; height: auto; }
+pre, code { font-family: var(--mono); font-size: 14px; }
+pre { padding: 12px 16px; background: var(--bar); border: 1px solid var(--border); overflow-x: auto; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
+figure { margin: 28px 0; }
+.btn, .status button { font: inherit; color: var(--link); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.dim { color: var(--dim); }
+.accent { color: var(--accent); }
+.small { font-size: 14px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---- tag bar (top) ---------------------------------------------------------- */
+.tagbar { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 6px 24px; background: var(--bar); border-bottom: 1px solid var(--border); font-size: 14px; }
+.tagbar b { font-weight: 600; overflow-wrap: anywhere; }
+.tagbar a[aria-current] { color: var(--fg); font-weight: 600; text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
+@media (min-width: 700px) { .tagbar { position: sticky; top: 0; z-index: 4; } } /* on phones it would eat the screen */
+
+/* ---- status line (bottom; JS only) ----------------------------------------- */
+.status { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 4px 24px; padding: 4px 24px; background: var(--bar); border-top: 1px solid var(--border); font-size: 13px; white-space: nowrap; }
+html:not(.js) .status { display: none; } /* nothing in it works without JS */
+.status > * { flex-shrink: 0; }
+.status > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.status > span:empty { display: none; }
+.status b { font-weight: 600; }
+.status .path { flex-shrink: 1; margin-right: auto; }
+.status .trace { flex: 1 1 0; text-overflow: clip; color: var(--trace); }
+#msg { flex-shrink: 1; } /* long messages ellipsize instead of pushing the controls off-screen */
+#msg.err { color: var(--accent); }
+#schemepick { color: var(--dim); }
+.status select { font: inherit; color: var(--link); background: var(--bar); border: 1px solid var(--border); padding: 0 2px; }
+#cmdline { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 24px; background: var(--bar); }
+#cmdline input { flex: 1; font: inherit; color: var(--fg); background: none; border: 0; outline: 0; padding: 0 0 0 1px; }
+#wild { position: absolute; left: 0; right: 0; bottom: 100%; display: flex; gap: 2ch; overflow: hidden; padding: 4px 24px; background: var(--bar); border-top: 1px solid var(--border); }
+#wild b { background: var(--hl); }
+@media (hover: none) and (pointer: coarse) { .status { position: static; } html.js body { padding-bottom: 0; } } /* touch: a page footer */
+
+/* ---- keyboard layer (keys.js) -------------------------------------------------- */
+html:not(.keys-on) .keys-only, html:not(.js) .js-only { display: none; } /* only when JS runs and keys are on */
+@media (hover: none) and (pointer: coarse) { .keys-only, .js-only { display: none; } } /* never on touch-only devices */
+.hints { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+.hints span { position: absolute; padding: 0 3px; font: 600 12px/1.4 var(--mono); background: var(--hint-bg); color: var(--hint-fg); }
+.hints i { font-style: normal; opacity: 0.5; }
+::highlight(search) { background-color: var(--hl); color: var(--fg); text-decoration: underline 2px var(--accent); }
+::highlight(search-cur) { background-color: var(--accent); color: var(--bg); }
+.cursor { background: var(--hl); }
+.vsel { background: var(--hl); box-shadow: inset 2px 0 var(--accent); }
+.gone { text-decoration: line-through; opacity: 0.5; }
+.float { position: absolute; z-index: 5; max-width: min(60ch, calc(100vw - 16px)); padding: 8px 12px; background: var(--bar); border: 1px solid var(--border); font-size: 14px; }
+.float p { margin: 0; }
+#help { max-width: 60ch; padding: 16px 24px; background: var(--bg); color: var(--fg); border: 1px solid var(--border); font: inherit; }
+#help::backdrop { background: rgb(0 0 0 / 0.25); }
+#help h2 { font-size: 15px; margin: 0 0 8px; }
+#help .keys { grid-template-columns: 13ch minmax(0, 1fr); }
+#help form { margin: 0; text-align: right; }
+
+/* ---- man page: home, archive, lists ------------------------------------------ */
+.man h1, .man h2 { font-size: 15px; font-weight: 600; margin: 0; }
+.man p, .man .log, .man .keys { margin: 0 0 24px 4ch; }
+.man .measure { max-width: 68ch; }
+.man .log + p { margin-top: -16px; }
+.runhead { display: flex; justify-content: space-between; gap: 1ch; margin-bottom: 32px; color: var(--dim); font-size: 14px; }
+.man > .runhead:last-child { margin: 40px 0 0; }
+.sechead { display: flex; justify-content: space-between; align-items: baseline; gap: 2ch; }
+.sechead span { font-size: 13px; }
+.synopsis span { white-space: nowrap; }
+.man-top { display: flex; flex-wrap: wrap; gap: 0 40px; align-items: flex-start; } /* photo sits right; on phones it follows the text */
+.man-top > div { flex: 999 1 420px; min-width: 0; }
+.log { list-style: none; padding: 0; }
+.log li { display: grid; grid-template-columns: 8ch 6ch minmax(0, 1fr); column-gap: 2ch; padding: 1px 0; }
+.log .sum { grid-column: 3; margin-bottom: 6px; font-size: 13px; }
+.keys { display: grid; grid-template-columns: 10ch minmax(0, 1fr); row-gap: 2px; }
+.keys dt { font-weight: 600; }
+.keys dd { margin: 0; }
+
+/* photo: a 1-bit dither used as a mask, so it takes the scheme's colours; the original shows on hover or p */
+.photo { flex: 0 0 176px; margin: 4px 0 24px; }
+.photo .frame { position: relative; width: 176px; height: 220px; border: 1px solid var(--border); box-sizing: content-box; }
+.photo img { display: block; width: 176px; height: 220px; }
+.photo .dither { position: absolute; inset: 0; background: var(--photo-paper); }
+.photo .dither::after { content: ""; position: absolute; inset: 0; background: var(--photo-ink);
+  -webkit-mask: var(--mask) 0 0 / 100% 100%; mask: var(--mask) 0 0 / 100% 100%; }
+.photo:hover .dither, .photo.orig .dither { display: none; }
+.photo figcaption { margin-top: 4px; color: var(--dim); font: 12px/1.5 var(--mono); }
+
+/* ---- papers table -------------------------------------------------------------- */
+main:has(.papers) { max-width: 1040px; }
+.papers h1 { margin: 0 0 24px; font-size: 15px; font-weight: 600; }
+.papers h1 span { font-weight: 400; }
+.papers h2 { margin: 20px 0 4px; font-size: 13px; font-weight: 600; color: var(--dim); }
+.papers ol { list-style: none; margin: 0; padding: 0; }
+.prow { display: grid; grid-template-columns: 2ch 8ch minmax(0, 1fr) 16ch 13ch; column-gap: 2ch; padding: 6px 8px; margin: 0 -8px; }
+.prow.phead { padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+.prow.phead span { font-size: 13px; } /* columns are in ch, so the row itself keeps the body size */
+.prow .first { font-weight: 500; }
+.prow b { color: var(--fg); }
+.prow.cursor .gutter::before { content: ">"; }
+.abstract summary { width: fit-content; font-size: 13px; cursor: pointer; }
+.abstract > div { margin: 8px 0 4px; padding: 8px 12px; border-left: 2px solid var(--border); background: var(--bar); font-size: 14px; }
+.abstract > div p { margin: 0; }
+/* phones: date column only as wide as its dates; title block, topic and links stack in column 2, abstract last */
+@media (max-width: 720px) {
+  .prow { grid-template-columns: max-content minmax(0, 1fr); column-gap: 1.5ch; }
+  .prow .gutter, .prow.phead { display: none; }
+  .prow > div { display: contents; }
+  .prow > div > *, .prow > span:nth-last-child(-n+2) { grid-column: 2; }
+  .prow .abstract { order: 1; }
+}
+
+/* ---- paper page ----------------------------------------------------------------- */
+.paper h1 { margin: 8px 0; font-size: 22px; line-height: 1.35; font-weight: 600; }
+.paper h2 { margin: 32px 0 8px; font-size: 15px; font-weight: 600; }
+.paper h2 .btn { margin-left: 2ch; font-size: 13px; font-weight: 400; }
+.paper p { max-width: 68ch; }
+.paper figure { margin: 24px 0; }
+.paper figure img { display: block; border: 1px solid var(--border); }
+.paper pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+
+/* ---- blog post: mono chrome, serif prose; the right margin holds sidenotes on wide screens ---- */
+main:has(.post) { max-width: 1012px; padding-top: 40px; }
+.post { max-width: 680px; counter-reset: sn; }
+main:has(.post):not(:has(.sidenote)) .post { margin: 0 auto; } /* no margin notes: centre the column */
+.post .meta { margin-bottom: 8px; font-size: 13px; }
+.post h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.3; font-weight: 600; }
+.post .lede { margin: 0 0 32px; font-size: 14px; }
+.postnav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2ch; margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 14px; }
+.postnav > span:empty { display: none; }
+.prose { font: 18px/1.65 var(--serif); }
+.prose p { margin: 0 0 20px; }
+.prose h2, .prose h3, .prose h4 { margin: 32px 0 8px; font: 600 15px/1.6 var(--mono); }
+.prose h2::before { content: "## "; color: var(--dim); }
+.prose h3::before { content: "### "; color: var(--dim); }
+.prose code { font-size: 0.8em; }
+.prose pre code { font-size: 14px; }
+.prose > hr:first-child { display: none; } /* posts open with a rule that the meta block now replaces */
+.prose figure { border: 1px solid var(--border); background: var(--bg); }
+.prose figure a, .prose figure a:hover { display: block; background: none; }
+.prose figure img { display: block; width: 100%; }
+.prose figcaption { padding: 6px 12px; border-top: 1px solid var(--border); color: var(--dim); font: 13px/1.5 var(--mono); }
+
+/* sidenotes: margin notes from 1000px, tap-to-expand below; numbered by a CSS counter */
+.sn-ref { counter-increment: sn; cursor: pointer; }
+.sn-ref::after { content: counter(sn); vertical-align: super; line-height: 0; color: var(--link); font: 12px var(--mono); }
+.sn-toggle { position: absolute; width: 1px; height: 1px; opacity: 0; } /* hidden but focusable */
+.sn-ref:has(+ .sn-toggle:focus-visible) { outline: 2px solid var(--link); }
+.sidenote { color: var(--dim); font: 13px/1.5 var(--mono); }
+.sidenote::before { content: counter(sn) " "; color: var(--link); }
+@media (min-width: 1000px) {
+  .sidenote { float: right; clear: right; width: 260px; margin-right: -292px; padding-top: 8px; border-top: 1px solid var(--border); }
+  .sn-toggle { display: none; }
+}
+@media (max-width: 999px) {
+  .sidenote { display: none; }
+  .sn-toggle:checked + .sidenote { display: block; margin: 8px 0; padding-left: 12px; border-left: 2px solid var(--border); }
+}
+
+/* ---- small screens and touch ------------------------------------------------------- */
+@media (max-width: 600px) {
+  main { padding: 24px 12px 40px; }
+  .tagbar, .status { padding-left: 12px; padding-right: 12px; }
+  .status { gap: 4px 12px; }
+  .status .trace, #pos, #schemepick > span { display: none; } /* make room for the controls */
+  .man p, .man .log, .man .keys { margin-left: 0; }
+  .log li { grid-template-columns: 8ch minmax(0, 1fr); }
+  .log li > span:nth-child(2) { display: none; }
+  .log .sum { grid-column: 2; }
+}
+@media (pointer: coarse) { /* touch: at least ~30px of height to hit */
+  .tagbar a { padding: 4px 2px; }
+  .links a { display: inline-block; margin: -2px 0; padding: 6px 4px; }
+  .abstract summary { padding: 4px 0; }
+  .status select { min-height: 28px; }
+}
