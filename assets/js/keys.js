@@ -1,4 +1,4 @@
-// keys.js: an optional vim-style keyboard layer, the status line, the scheme picker and copy buttons.
+// keys.js: an optional vim-style keyboard layer, the status line, colour schemes and copy buttons.
 // Everything here sits on top of ordinary links and markup; the site works without it.
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
@@ -246,14 +246,75 @@
     else { el.focus(); el.click(); }
   };
 
+  // ---- tidbit: one at random on the home page (the first shows without JS) ----
+  const tids = $$(".tidbits p");
+  if (tids.length) { tids[0].hidden = true; tids[Math.floor(Math.random() * tids.length)].hidden = false; }
+
+  // ---- :eye: the photo peeks in from the right; its googly pupils chase the pointer on a spring ----
+  // The slider sets the jiggle: 0 is critically damped (no overshoot), 1 barely damped and bouncy off the rim.
+  let face = null, eyes = [], jiggle = still ? 0 : +(store("jiggle") ?? 0.6), eyeRaf = 0, last = 0;
+  const K = 150; // spring stiffness, 1/s²
+  const step = (now) => {
+    const dt = Math.min(0.033, (now - (last || now)) / 1000), c = 2 * Math.sqrt(K) * (1 - 0.95 * jiggle), bounce = 0.8 * jiggle;
+    let moving = false;
+    last = now;
+    for (const o of eyes) {
+      o.vx += (K * (o.tx - o.x) - c * o.vx) * dt;
+      o.vy += (K * (o.ty - o.y) - c * o.vy) * dt;
+      o.x += o.vx * dt;
+      o.y += o.vy * dt;
+      const d = Math.hypot(o.x, o.y);
+      if (d > o.R) { // hit the rim: stay inside, reflect the outward velocity
+        const nx = o.x / d, ny = o.y / d, vr = o.vx * nx + o.vy * ny;
+        o.x = nx * o.R; o.y = ny * o.R;
+        if (vr > 0) { o.vx -= (1 + bounce) * vr * nx; o.vy -= (1 + bounce) * vr * ny; }
+      }
+      o.el.style.setProperty("--x", o.x + "px");
+      o.el.style.setProperty("--y", o.y + "px");
+      moving ||= Math.abs(o.vx) + Math.abs(o.vy) + Math.abs(o.tx - o.x) + Math.abs(o.ty - o.y) > 0.05;
+    }
+    if (moving && face) eyeRaf = requestAnimationFrame(step);
+    else eyeRaf = last = 0; // at rest: no frames until the pointer moves
+  };
+  const look = (e) => {
+    for (const o of eyes) {
+      const r = o.el.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2;
+      const k = (Math.min(1, Math.hypot(dx, dy) / 100) * o.R) / (Math.hypot(dx, dy) || 1);
+      o.tx = dx * k;
+      o.ty = dy * k;
+    }
+    eyeRaf ||= requestAnimationFrame(step);
+  };
+  const eye = () => {
+    if (face) {
+      face.remove();
+      face = null;
+      cancelAnimationFrame(eyeRaf);
+      eyeRaf = last = 0;
+      return removeEventListener("pointermove", look);
+    }
+    face = document.createElement("div");
+    face.className = "face";
+    face.innerHTML = `<div class="dither" role="img" aria-label="Photo of Chris Liu, watching you" title="click to dismiss"><i class="eye"></i><i class="eye"></i></div>
+      <label${still ? " hidden" : ""}>jiggle <input type="range" min="0" max="1" step="0.05" value="${jiggle}"></label>`;
+    $(".dither", face).style.setProperty("--mask", `url(${status.dataset.face})`);
+    $(".dither", face).addEventListener("click", eye);
+    const slider = $("input", face);
+    slider.addEventListener("input", () => store("jiggle", (jiggle = +slider.value)));
+    slider.addEventListener("change", () => slider.blur()); // hand the keys back to the page
+    document.body.append(face);
+    eyes = $$(".eye", face).map((el) => ({ el, R: 0.22 * el.clientWidth, x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0 })); // R: pupil travel to the rim
+    addEventListener("pointermove", look, { passive: true });
+  };
+
   // ---- ? help --------------------------------------------------------------
   const HELP = [
     ["j k", "next / previous item (scroll on posts); Enter opens it"], ["h l", "back / forward"],
     ["gg G", "top / bottom"], ["^d ^u", "half a page down / up"], ["[[ ]]", "older / newer post"], ["f F", "link hints (F: new tab)"],
     ["/ n N", "search, next, previous"], ["*", "search the word under the mouse or the selection"],
     ["a K", "abstract: toggle in place / float"], ["y", "copy BibTeX (highlighted paper, or this paper's page)"], ["v … y", "select papers, copy all their BibTeX"],
-    ["p", "photo: dithered / original"], ["dd u", "delete a row (cosmetic) / undo"], ["q&lt;x&gt;", "record a macro (it records nothing)"],
-    [":", "command line: papers blog log cv home e help q"], [":colorscheme", "switch theme (Tab completes the names)"],
+    ["p", "photo: dithered / original"], [":eye", "summon (or dismiss) a watcher"], ["dd u", "delete a row (cosmetic) / undo"], ["q&lt;x&gt;", "record a macro (it records nothing)"],
+    [":", "command line: papers blog log cv home e eye help q"], [":colorscheme", "switch theme (Tab completes the names)"],
     [":set", "bg=dark bg=light keys nokeys"], ["?", "this help"],
   ];
   const help = () => {
@@ -281,19 +342,16 @@
       .then(() => setTimeout(() => (b.textContent = label), 2000)));
   });
 
-  // ---- colour schemes: the picker and :colorscheme / :set bg= ----------------
-  const pick = $("#schemepick"), picker = $("select", pick);
-  const SCHEMES = [...picker.options].map((o) => o.value); // the first is the default
+  // ---- colour schemes: :colorscheme / :set bg= --------------------------------
+  const SCHEMES = status.dataset.schemes.split(" "); // the first is the default
   const DARK = ["acme-night", "ink"];
   const scheme = () => root.dataset.scheme || SCHEMES[0];
   const setScheme = (n) => {
-    root.dataset.scheme = picker.value = n;
+    root.dataset.scheme = n;
     store("scheme", n);
     store(DARK.includes(n) ? "scheme-dark" : "scheme-light", n); // remembered for :set bg=
   };
-  pick.hidden = false;
-  picker.addEventListener("change", () => { setScheme(picker.value); picker.blur(); });
-  const syncScheme = () => { const s = store("scheme"); if (s) root.dataset.scheme = s; picker.value = scheme(); };
+  const syncScheme = () => { const s = store("scheme"); if (s) root.dataset.scheme = s; };
   addEventListener("pageshow", syncScheme); // also after Back, when the page may hold an older choice
   syncScheme();
 
@@ -322,7 +380,7 @@
       if (arg === "nu") return msg("no line numbers here, by design");
       msg(`E518: Unknown option: ${arg}`, true);
     },
-    help,
+    help, eye,
     q: () => msg(QUIPS[Math.min(quits++, QUIPS.length - 1)], true),
     w: () => msg("E45: 'readonly' option is set (it's a website)", true),
   };

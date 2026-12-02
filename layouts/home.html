@@ -13,6 +13,12 @@
     <p class="synopsis"><b>chris</b> <span>[<b>--fmri</b>]</span> <span>[<b>--eeg</b>]</span> <span>[<b>--ieeg</b>]</span> <span>[<b>--self-supervised</b>]</span> <span><i>question</i> ...</span></p>
     <h2>DESCRIPTION</h2>
     <p class="measure">{{ site.Params.bio }}</p>
+    {{- with site.Data.tidbits }}
+    <h2>TIDBIT</h2>
+    <div class="tidbits measure">
+      {{- range $i, $t := . }}<p{{ if $i }} hidden{{ end }}>{{ $t | markdownify }}</p>{{ end }}
+    </div>
+    {{- end }}
   </div>
   <figure class="photo">
     <div class="frame">

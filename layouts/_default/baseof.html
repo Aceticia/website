@@ -36,8 +36,8 @@
 {{- block "main" . }}{{ end }}
 </main>
 {{- /* status line: shown only with JS. Keyboard parts hide on touch and when keys are off.
-       The picker's options are the one list of colour schemes (keys.js reads them; site.css defines them). */}}
-<footer class="status" aria-label="status line">
+       data-schemes is the one list of colour schemes, default first (keys.js reads it; site.css defines them). */}}
+<footer class="status" aria-label="status line" data-face="{{ (resources.Get "picture-dither.png").RelPermalink }}" data-schemes="acme-night acme paper manuscript cyanotype ink">
   <b id="mode" class="keys-only">NORMAL</b>
   <span class="path">~{{ $path }}</span>
   <span class="trace keys-only" aria-hidden="true">⣀⣠⡤⠤⠴⠶⠒⠚⠉⠙⠒⠦⣄⣀⣀⡠⠔⠊⠉⠑⠢⣄⣀⣀⣀⣠⠤⠖⠋⠉⠉⠙⠲⢤⣀</span>
@@ -46,9 +46,6 @@
   <button id="helpbtn" class="keys-only" type="button">? help</button>
   <span id="line" class="keys-only"></span>
   <span id="pos" class="keys-only"></span>
-  <label id="schemepick" hidden><span>theme </span><select autocomplete="off" aria-label="colour theme">
-    {{- range slice "acme-night" "acme" "paper" "manuscript" "cyanotype" "ink" }}<option>{{ . }}</option>{{ end }}
-  </select></label>
   <button id="keystoggle" class="js-only" type="button">vim keys: on</button>
 </footer>
 </body>

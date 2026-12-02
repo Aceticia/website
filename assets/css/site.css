@@ -6,7 +6,7 @@
 @font-face { font-family: "Source Serif 4"; font-weight: 200 900; font-style: italic; font-display: swap; src: url(/fonts/source-serif-4-italic.woff2) format("woff2"); }
 
 /* colour schemes (all text pairs >= 4.5:1). acme-night by default; an explicit :colorscheme
-   choice (data-scheme, set by keys.js / the status-line picker) overrides it. Dark schemes swap
+   choice (data-scheme, set by :colorscheme in keys.js) overrides it. Dark schemes swap
    --photo-ink/--photo-paper so the dithered photo stays a positive image. */
 :root { color-scheme: dark; --photo-ink: var(--bg); --photo-paper: var(--fg);
   --bg: #17170F; --bar: #14211F; --border: #3A3A52; --fg: #EDEDD8; --dim: #A8A88E; --link: #A8B8F5; --accent: #E0C36A; --hl: #33331C; --hint-bg: #EEEE9E; --hint-fg: #17170F; --trace: #8888CC; }
@@ -72,7 +72,6 @@ html:not(.js) .status { display: none; } /* nothing in it works without JS */
 .status .trace { flex: 1 1 0; text-overflow: clip; color: var(--trace); }
 #msg { flex-shrink: 1; } /* long messages ellipsize instead of pushing the controls off-screen */
 #msg.err { color: var(--accent); }
-#schemepick { color: var(--dim); }
 .status select { font: inherit; color: var(--link); background: var(--bar); border: 1px solid var(--border); padding: 0 2px; }
 #cmdline { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 24px; background: var(--bar); }
 #cmdline input { flex: 1; font: inherit; color: var(--fg); background: none; border: 0; outline: 0; padding: 0 0 0 1px; }
@@ -122,10 +121,20 @@ html:not(.keys-on) .keys-only, html:not(.js) .js-only { display: none; } /* only
 .photo { flex: 0 0 176px; margin: 4px 0 24px; }
 .photo .frame { position: relative; width: 176px; height: 220px; border: 1px solid var(--border); box-sizing: content-box; }
 .photo img { display: block; width: 176px; height: 220px; }
-.photo .dither { position: absolute; inset: 0; background: var(--photo-paper); }
-.photo .dither::after { content: ""; position: absolute; inset: 0; background: var(--photo-ink);
+.dither { position: absolute; inset: 0; background: var(--photo-paper); }
+.dither::after { content: ""; position: absolute; inset: 0; background: var(--photo-ink);
   -webkit-mask: var(--mask) 0 0 / 100% 100%; mask: var(--mask) 0 0 / 100% 100%; }
 .photo:hover .dither, .photo.orig .dither { display: none; }
+/* :eye: the photo peeks in from the right edge; googly eyes follow the pointer (keys.js moves the pupils); click to dismiss */
+.face { position: fixed; right: 0; bottom: 64px; z-index: 6; width: 132px; border: 1px solid var(--border); border-right: 0; box-sizing: content-box; background: var(--bar); animation: peek .4s ease-out; }
+.face .dither { position: relative; height: 165px; cursor: pointer; }
+.face label { display: flex; align-items: center; gap: 6px; padding: 2px 6px; font: 12px/1.5 var(--mono); color: var(--dim); }
+.face input { flex: 1; min-width: 0; margin: 0; accent-color: var(--accent); }
+@keyframes peek { from { translate: 100%; } }
+.eye { position: absolute; z-index: 1; left: 0; top: 36%; width: 26%; aspect-ratio: 1; border-radius: 50%; background: #fff; border: 2px solid #111; }
+.eye + .eye { left: 31%; }
+.eye::after { content: ""; position: absolute; inset: 22%; border-radius: 50%; background: #111; translate: var(--x, 0) var(--y, 0); }
+@media (prefers-reduced-motion: reduce) { .face { animation: none; } }
 .photo figcaption { margin-top: 4px; color: var(--dim); font: 12px/1.5 var(--mono); }
 
 /* ---- papers table -------------------------------------------------------------- */
@@ -204,7 +213,7 @@ main:has(.post):not(:has(.sidenote)) .post { margin: 0 auto; } /* no margin note
   main { padding: 24px 12px 40px; }
   .tagbar, .status { padding-left: 12px; padding-right: 12px; }
   .status { gap: 4px 12px; }
-  .status .trace, #pos, #schemepick > span { display: none; } /* make room for the controls */
+  .status .trace, #pos { display: none; } /* make room for the controls */
   .man p, .man .log, .man .keys { margin-left: 0; }
   .log li { grid-template-columns: 8ch minmax(0, 1fr); }
   .log li > span:nth-child(2) { display: none; }
