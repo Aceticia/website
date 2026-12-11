@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Acknowledgments</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #03040a; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<script>
+const GROUPS = [
+  { label: "Oermann Lab (NYU Langone \u00b7 CDS)", color: "#c79bff",
+    names: ["Eric Oermann", "Jack Markert", "Xu Han", "Qing Wen",
+            "Jessica Zhou", "Annelene Schulze", "Yining Wang",
+            "Ioana Marinescu", "Qingyang Zhu", "Radhika Dua", "Soomin Chung",
+            "Xiang Pan", "Jeff Zhang", "Scanner Cheung", "Eunice Yang",
+            "Daniel Alber", "Jaden Stryker", "Fred Kwon", "Karl Sangwon",
+            "Anton Alyakin", "Robert Steele", "Yuling Gu", "Katie Link"] },
+  { label: "NYU Langone",                    color: "#5fe0c8",
+    names: ["Biyu He", "Jonathan Shor", "Ayaka Hachisuka", "Yazhou Zhao", "Jinho Kim"] },
+  { label: "NYU Tandon",                     color: "#7fb3ff",
+    names: ["Yao Wang", "Ivan Selesnick", "Chinmay Hegde", "Chenqian Le",
+            "Xupeng Chen", "Ran Wang", "Nika Emami"] },
+  { label: "NYU Center for Data Science",    color: "#ff86c8",
+    names: ["Ryan Teehan", "Yilun Kuang", "Max Wang", "Anthony Chen",
+            "Micah Goldblum"] },
+  { label: "Sophont",                        color: "#9be36b",
+    names: ["Connor Lane", "Paul Scotti", "Hassan Muhammad"] },
+  { label: "CMU",                            color: "#ff6b6b",
+    names: ["Jos\u00e9 M. F. Moura", "Alireza Chaman Zar", "Pulkit Grover",
+            "Shreyas Chaudhari", "Pranav Srinivasa", "John Shi"] },
+  { label: "Mentees",                        color: "#ffa94d",
+    names: ["Gavin Yang", "Siddanth Karthik", "Gabriel Rosenbaum"] },
+  { label: "Elsewhere",                      color: "#dfe6f5",
+    names: ["Enver Menadjiev",
+            "Pierre Musacchio", "Michael Hu", "Annie Hu", "Bobby Zhang",
+            "Lily Chen", "Matt Liang", "Russell Poldrack", "Angelica Chen",
+            "Mustafa Nasir-Moin", "Zeyu Yun", "Max Xu"] },
+  { label: "Best wife",                      color: "#ffd24a",
+    names: ["Lavender Jiang"], special: true },
+];
+
+const SLOT = 6.0;
+const LAV_EVERY = 9;
+const ZOOM = 2.6;
+const ZOOM_GAP = 1.35;
+const PAN_MAX = 900;
+
+let seed = 20261206;
+const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+
+const canvas = document.getElementById("sky");
+const ctx = canvas.getContext("2d");
+let W, H, S, DPR;
+function resize() {
+  DPR = window.devicePixelRatio || 1;
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = W * DPR; canvas.height = H * DPR;
+  S = Math.min(W, H);
+}
+window.addEventListener("resize", resize);
+resize();
+
+const STARS = Array.from({ length: 420 }, () => ({
+  x: rnd(), y: rnd(), r: 0.3 + 1.2 * rnd() ** 3,
+  tw: 0.4 + 2.2 * rnd(), ph: 6.28 * rnd(),
+  tint: ["#ffffff", "#cfdcff", "#fff1d6", "#ffd9c4"][Math.floor(4 * rnd())],
+}));
+
+const ARM_ROT = 0.03;
+const ARM = [...GROUPS].sort((p, q) => p.names.length - q.names.length);
+ARM.forEach(g => {
+  g.sr = 0.02 + 0.042 * Math.sqrt(g.names.length);
+  g.wob = [6.28 * rnd(), 6.28 * rnd(), 0.15 + 0.1 * rnd(), 0.23 + 0.1 * rnd()];
+});
+{
+  let c = 0; const cum = ARM.map((g, k) => (c += k ? ARM[k - 1].sr + g.sr + 0.06 : 0));
+  ARM.forEach((g, k) => {
+    const f = cum[k] / c;
+    g.ar = 0.5 * 2 ** f;
+    g.aph = 2 * Math.PI * 0.9 * f;
+  });
+}
+
+const BODIES = GROUPS.flatMap(g => {
+  const k = g.names.map((_, i) => [rnd(), i]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+  const ph0 = 6.2832 * rnd();
+  return g.names.map((n, i) => {
+    const a = g.sr * (0.35 + 0.65 * Math.sqrt((k[i] + 0.5) / g.names.length));
+    return {
+      name: n, group: g, a, ecc: 0.05 + 0.2 * rnd(), om: 6.2832 * rnd(),
+      M0: ph0 + 2.39996 * k[i], n: 0.12 * (0.1 / a) ** 0.5,
+      glow: 0, trail: [], flick: 6.28 * rnd(),
+    };
+  });
+});
+
+const order = [...BODIES].filter(b => !b.group.special);
+for (let i = order.length - 1; i > 0; i--) {
+  const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]];
+}
+const lav = BODIES.find(b => b.group.special);
+const SCHEDULE = [];
+order.forEach((b, i) => { if (i % LAV_EVERY === 0) SCHEDULE.push(lav); SCHEDULE.push(b); });
+const ROUND = SCHEDULE.length * SLOT;
+
+const ease = u => u * u * (3 - 2 * u);
+
+function sunPos(g, t) {
+  const th = g.aph + ARM_ROT * t, m = (g.sr + 0.03) * S, [p1, p2, f1, f2] = g.wob;
+  return [W / 2 - 0.06 * S + g.ar * Math.cos(th) * (W / 2 - m - 0.06 * S)
+            + 0.012 * S * (Math.sin(f1 * t + p1) + 0.6 * Math.sin(f2 * t + p2)),
+          H / 2 + g.ar * Math.sin(th) * (H / 2 - m)
+            + 0.012 * S * (Math.sin(f2 * t + p2) + 0.6 * Math.sin(f1 * t + p1))];
+}
+
+function place(b, t) {
+  const [sx, sy] = sunPos(b.group, t), M = b.M0 + b.n * t, e = b.ecc;
+  let E = M;
+  for (let i = 0; i < 5; i++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+  const x = b.a * S * (Math.cos(E) - e), y = b.a * S * Math.sqrt(1 - e * e) * Math.sin(E);
+  const c = Math.cos(b.om), s = Math.sin(b.om);
+  return [sx + c * x - s * y, sy + s * x + c * y];
+}
+
+const cam = { x: 0, y: 0, vx: 0, vy: 0, z: 1, init: false };
+function shot(t) {
+  const tr = t - Math.floor(t / ROUND) * ROUND, k = Math.floor(tr / SLOT);
+  const p = tr / SLOT - k;
+  const w = ease(Math.min(1, p / 0.25)) * ease(Math.min(1, (1 - p) / 0.2));
+  return [SCHEDULE[k % SCHEDULE.length], w];
+}
+
+function hexA(hex, a) {
+  const v = parseInt(hex.slice(1), 16);
+  return `rgba(${v >> 16},${(v >> 8) & 255},${v & 255},${a})`;
+}
+
+let paused = false, showLegend = false, simT = 0, last = performance.now();
+window.addEventListener("keydown", e => {
+  if (e.key === " ") paused = !paused;
+  if (e.key === "l" || e.key === "L") showLegend = !showLegend;
+  if (e.key === "f" || e.key === "F") {
+    document.fullscreenElement ? document.exitFullscreen()
+                               : document.documentElement.requestFullscreen();
+  }
+});
+
+const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+const TITLE = "The all stars of Chris\u2019 PhD Journey";
+const TITLE_HUES = [...TITLE].map(() => 360 * rnd());
+
+function frame(now) {
+  const dt = paused ? 0 : Math.min(0.05, (now - last) / 1000); last = now;
+  simT += dt;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  for (const b of BODIES) {
+    [b.x, b.y] = place(b, simT);
+    if (dt) { b.trail.push([b.x, b.y]); if (b.trail.length > 50) b.trail.shift(); }
+  }
+  const [feat, w] = shot(simT);
+
+  if (!cam.init) Object.assign(cam, { x: W / 2, y: H / 2, init: true });
+  const w0 = 2.4, zeta = 0.7;
+  cam.vx += (w0 * w0 * (feat.x - cam.x) - 2 * zeta * w0 * cam.vx) * dt;
+  cam.vy += (w0 * w0 * (feat.y - cam.y) - 2 * zeta * w0 * cam.vy) * dt;
+  cam.z += (ZOOM_GAP + (ZOOM - ZOOM_GAP) * w - cam.z) * (1 - Math.exp(-2.2 * dt));
+  const sp = Math.hypot(cam.vx, cam.vy) * cam.z;
+  if (sp > PAN_MAX) { cam.vx *= PAN_MAX / sp; cam.vy *= PAN_MAX / sp; }
+  cam.x += cam.vx * dt; cam.y += cam.vy * dt;
+  const z = cam.z;
+  const sway = 0.0025 * S * (0.3 + 0.7 * w);
+  const shx = sway * (Math.sin(1.3 * simT) + 0.5 * Math.sin(3.1 * simT + 1));
+  const shy = sway * (Math.sin(1.7 * simT + 2) + 0.5 * Math.sin(2.9 * simT));
+  const roll = 0.012 * (Math.sin(0.5 * simT) + 0.5 * Math.sin(1.3 * simT + 1));
+
+  ctx.fillStyle = "#03040a"; ctx.fillRect(0, 0, W, H);
+  const pz = 1 + 0.25 * (z - 1), px = 0.25 * (cam.x - W / 2), py = 0.25 * (cam.y - H / 2);
+  const neb = [[0.22, 0.3, "#3b2a7a"], [0.78, 0.7, "#123a5e"], [0.62, 0.18, "#4a1f4f"]];
+  for (const [nx, ny, col] of neb) {
+    const gx = (nx * W - W / 2 - px) * pz + W / 2, gy = (ny * H - H / 2 - py) * pz + H / 2;
+    const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, 0.55 * S * pz);
+    g.addColorStop(0, hexA(col, 0.22)); g.addColorStop(1, hexA(col, 0));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+  const near = (v, c, m) => v - m * Math.round((v - c) / m);
+  for (const st of STARS) {
+    const a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(st.ph + st.tw * simT));
+    ctx.fillStyle = hexA(st.tint, a);
+    ctx.beginPath();
+    ctx.arc((near(st.x * W, W / 2 + px, W) - W / 2 - px) * pz + W / 2,
+            (near(st.y * H, H / 2 + py, H) - H / 2 - py) * pz + H / 2, st.r * Math.sqrt(pz), 0, 6.2832);
+    ctx.fill();
+  }
+
+  ctx.save();
+  ctx.translate(W / 2 + shx, H / 2 + shy); ctx.rotate(roll); ctx.scale(z, z);
+  ctx.translate(-cam.x, -cam.y);
+
+  for (const b of BODIES) {
+    b.glow += 0.12 * ((b === feat ? w : 0) - b.glow);
+    b.fade = b === feat ? 1 : 1 - 0.3 * w;
+  }
+
+  for (const g of GROUPS) {
+    const [sx, sy] = sunPos(g, simT);
+    for (const b of BODIES) if (b.group === g) {
+      const A = b.a * S, e = b.ecc;
+      ctx.strokeStyle = hexA(g.color, 0.16 + 0.4 * b.glow);
+      ctx.lineWidth = (1 + 0.8 * b.glow) / z;
+      ctx.beginPath();
+      ctx.ellipse(sx - A * e * Math.cos(b.om), sy - A * e * Math.sin(b.om),
+                  A, A * Math.sqrt(1 - e * e), b.om, 0, 6.2832);
+      ctx.stroke();
+    }
+    const R = 0.03 * S * (1 + 0.04 * Math.sin(2.1 * simT + g.wob[0]));
+    const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, R);
+    sg.addColorStop(0, "rgba(255,255,255,0.95)");
+    sg.addColorStop(0.15, hexA(g.color, 0.8));
+    sg.addColorStop(1, hexA(g.color, 0));
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, R, 0, 6.2832); ctx.fill();
+    const gf = S * 0.0135 / z;
+    ctx.font = `600 ${gf}px ${FONT}`; ctx.letterSpacing = `${0.18 * gf}px`;
+    ctx.textAlign = "center"; ctx.lineJoin = "round";
+    ctx.strokeStyle = "rgba(3,4,10,0.85)"; ctx.lineWidth = 3 / z;
+    ctx.strokeText(g.label.toUpperCase(), sx, sy + 0.4 * R + 1.6 * gf);
+    ctx.fillStyle = hexA(g.color, 0.75);
+    ctx.fillText(g.label.toUpperCase(), sx, sy + 0.4 * R + 1.6 * gf);
+    ctx.textAlign = "left"; ctx.letterSpacing = "0px";
+  }
+
+  const drawOrder = [...BODIES].sort((p, q) => p.glow - q.glow);
+  for (const b of drawOrder) {
+    const col = b.group.color, h = b.glow, sp = b.group.special, f = b.fade;
+    for (let i = 1; i < b.trail.length; i++) {
+      ctx.strokeStyle = hexA(col, f * (i / b.trail.length) * (0.10 + 0.35 * h));
+      ctx.lineWidth = (1 + 1.5 * h) / z;
+      ctx.beginPath(); ctx.moveTo(...b.trail[i - 1]); ctx.lineTo(...b.trail[i]); ctx.stroke();
+    }
+    const fl = 1 + 0.12 * Math.sin(3.3 * simT + b.flick) * Math.sin(1.1 * simT + 2 * b.flick);
+    const r = (2.2 + 4 * h + (sp ? 1 : 0)) * fl * Math.sqrt(z) / z;
+    ctx.shadowColor = col; ctx.shadowBlur = (8 + 26 * h) * fl;
+    ctx.fillStyle = hexA(col, f * (0.75 + 0.25 * h));
+    ctx.beginPath(); ctx.arc(b.x, b.y, r, 0, 6.2832); ctx.fill();
+    const size = S * (0.018 + 0.028 * h) * (sp ? 1.15 : 1) / z;
+    ctx.font = `${h > 0.45 ? "600" : "400"} ${size}px ${FONT}`;
+    ctx.fillStyle = hexA(col, f * ((sp ? 0.8 : 0.55) + 0.45 * h));
+    const tx = b.x + (r + 6 / z) * (1 - h) - h * ctx.measureText(b.name).width / 2;
+    const ty = b.y + size * 0.35 - h * size * 0.9;
+    ctx.shadowBlur = 0; ctx.lineJoin = "round";
+    ctx.strokeStyle = `rgba(3,4,10,${0.85 * f})`; ctx.lineWidth = 3 / z;
+    ctx.strokeText(b.name, tx, ty);
+    ctx.shadowBlur = 4 + 18 * h;
+    ctx.fillText(b.name, tx, ty);
+    ctx.shadowBlur = 0;
+  }
+  ctx.restore();
+
+  {
+    const fs = Math.max(20, S * 0.05);
+    ctx.font = `700 ${fs}px ${FONT}`;
+    ctx.lineJoin = "round";
+    let x = 0.035 * W;
+    const y = 0.035 * H + fs;
+    [...TITLE].forEach((ch, i) => {
+      const hue = (TITLE_HUES[i] + 30 * simT) % 360;
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "rgba(3,4,10,0.9)"; ctx.lineWidth = 4;
+      ctx.strokeText(ch, x, y);
+      ctx.shadowColor = `hsl(${hue},100%,65%)`; ctx.shadowBlur = fs * 0.35;
+      ctx.fillStyle = `hsl(${hue},95%,68%)`;
+      ctx.fillText(ch, x, y);
+      x += ctx.measureText(ch).width;
+    });
+    ctx.shadowBlur = 0;
+  }
+
+  if (showLegend) {
+    const fs = Math.max(12, S * 0.017), lx = 0.025 * W;
+    ctx.font = `400 ${fs}px ${FONT}`;
+    const tw = Math.max(...GROUPS.map(g => ctx.measureText(g.label).width));
+    const ly = H - 0.04 * H - fs * 1.6 * (GROUPS.length - 1);
+    const pw = tw + fs * 2.6, ph = fs * (1.6 * GROUPS.length + 2.2);
+    ctx.fillStyle = "rgba(3,4,10,0.78)";
+    ctx.beginPath(); ctx.roundRect(lx - fs * 0.8, ly - fs * 2.6, pw, ph, fs * 0.6); ctx.fill();
+    ctx.strokeStyle = "rgba(180,190,255,0.15)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.font = `600 ${fs * 1.15}px ${FONT}`;
+    ctx.fillStyle = "rgba(235,235,255,0.9)";
+    ctx.fillText("Acknowledgments", lx, ly - fs * 1.2);
+    GROUPS.forEach((g, i) => {
+      const y = ly + i * fs * 1.6;
+      ctx.shadowColor = g.color; ctx.shadowBlur = 10;
+      ctx.fillStyle = g.color;
+      ctx.beginPath(); ctx.arc(lx + fs * 0.35, y - fs * 0.32, fs * 0.28, 0, 6.2832); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.font = `400 ${fs}px ${FONT}`;
+      ctx.fillStyle = hexA(g.color, 0.95);
+      ctx.fillText(g.label, lx + fs * 1.0, y);
+    });
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
